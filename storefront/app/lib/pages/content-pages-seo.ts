@@ -136,6 +136,13 @@ export function buildSeo(input: SeoInput): SeoResult {
           ? 'summary_large_image'
           : 'summary',
     },
+    ...(title ? [{name: 'twitter:title', content: title}] : []),
+    ...(description
+      ? [{name: 'twitter:description', content: description}]
+      : []),
+    ...(input.image && isHttps(input.image.url)
+      ? [{name: 'twitter:image', content: input.image.url}]
+      : []),
     ...(input.type === 'article' && published
       ? [{property: 'article:published_time', content: published}]
       : []),

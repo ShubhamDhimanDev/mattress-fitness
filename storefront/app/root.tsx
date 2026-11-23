@@ -13,7 +13,11 @@ import {
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/root';
-import {BRAND_HEAD_LINKS, BRAND_THEME_COLOR} from '~/lib/brand';
+import {
+  BRAND_HEAD_LINKS,
+  BRAND_THEME_COLOR,
+  GOOGLE_SITE_VERIFICATION,
+} from '~/lib/brand';
 import {BUSINESS_PHONE} from '~/lib/business';
 import {AnalyticsGate} from '~/components/consent/AnalyticsGate';
 import {
@@ -249,6 +253,10 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         {/* Here, not in `meta`: a route's own `meta` replaces the root's, and every page (errors too) needs it. */}
         <meta name="theme-color" content={BRAND_THEME_COLOR} />
+        <meta
+          name="google-site-verification"
+          content={GOOGLE_SITE_VERIFICATION}
+        />
         <link rel="stylesheet" href={tailwindCss}></link>
         <Meta />
         {/* React Router 7.18 puts the server's nonce on the stylesheet links. Browsers blank a nonce attribute once parsed, so the

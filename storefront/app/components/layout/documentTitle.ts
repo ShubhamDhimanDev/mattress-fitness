@@ -8,7 +8,9 @@ const SEPARATOR = ' | ';
  */
 export function formatPageTitle(title?: string | null): string {
   const clean = title?.trim();
-  if (!clean) return `${SITE_NAME}${SEPARATOR}Mattresses, bases and bedding`;
+  // 57 characters with the location, as the technical SEO report asks (section 6).
+  if (!clean)
+    return `${SITE_NAME} Cypress TX${SEPARATOR}Mattresses, Bases & Bedding`;
   if (clean === SITE_NAME) return SITE_NAME;
   return `${clean}${SEPARATOR}${SITE_NAME}`;
 }

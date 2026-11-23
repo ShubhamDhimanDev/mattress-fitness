@@ -16,14 +16,19 @@ export function brandPath(handle: string): string {
 }
 
 /**
- * The same page with mattresses listed before everything else (the offers and mattress links of the header and home
- * page). Only a brand page, which can hold pillows and sheets beside its mattresses, gets the parameter.
+ * The brand link of the offers and mattress links of the header and home page. Mattresses first is the brand page's
+ * server-side default, so this is the clean URL: robots.txt blocks every `?sort=` URL, and a link to one told Google
+ * not to crawl the brand page (technical SEO report, section 2).
  */
 export function brandOffersPath(handle: string): string {
-  return `${brandPath(handle)}?sort=mattress-first`;
+  return brandPath(handle);
 }
 
-/** A brand page path with a lead sort, for the links under a header menu; any other path is returned as it is. */
+/**
+ * A brand page path with a lead sort, for the links under a header menu; any other path is returned as it is. The
+ * brand page's own default (mattresses first) needs no parameter, so only the other lead sorts are added.
+ */
 export function withLeadSort(path: string, sort: string): string {
+  if (sort === 'mattress-first') return path;
   return /^\/brands\/[^/?#]+$/.test(path) ? `${path}?sort=${sort}` : path;
 }

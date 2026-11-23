@@ -7,10 +7,10 @@ describe('formatPageTitle', () => {
     ['Queen mattresses', 'Queen mattresses | Mattress Fitness'],
     ['  Sale  ', 'Sale | Mattress Fitness'],
     ['Mattress Fitness', 'Mattress Fitness'],
-    [undefined, 'Mattress Fitness | Mattresses, bases and bedding'],
-    [null, 'Mattress Fitness | Mattresses, bases and bedding'],
-    ['', 'Mattress Fitness | Mattresses, bases and bedding'],
-    ['   ', 'Mattress Fitness | Mattresses, bases and bedding'],
+    [undefined, 'Mattress Fitness Cypress TX | Mattresses, Bases & Bedding'],
+    [null, 'Mattress Fitness Cypress TX | Mattresses, Bases & Bedding'],
+    ['', 'Mattress Fitness Cypress TX | Mattresses, Bases & Bedding'],
+    ['   ', 'Mattress Fitness Cypress TX | Mattresses, Bases & Bedding'],
   ];
 
   it.each(cases)('%j gives %s', (input, expected) => {

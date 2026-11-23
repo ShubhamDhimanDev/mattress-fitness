@@ -59,9 +59,13 @@ describe('lead group first in listings', () => {
   });
 
   it('adds the sort to brand links only', () => {
-    expect(brandOffersPath('serta')).toBe('/brands/serta?sort=mattress-first');
+    expect(brandOffersPath('serta')).toBe('/brands/serta');
     expect(withLeadSort('/brands/sealy', 'bedding-first')).toBe(
       '/brands/sealy?sort=bedding-first',
+    );
+    // The brand page's default sort needs no parameter (robots.txt blocks every ?sort= URL).
+    expect(withLeadSort('/brands/sealy', 'mattress-first')).toBe(
+      '/brands/sealy',
     );
     expect(withLeadSort('/collections/pillows', 'bedding-first')).toBe(
       '/collections/pillows',
@@ -101,7 +105,7 @@ describe('lead group first in listings', () => {
         : [],
     );
     expect(tos).toEqual([
-      '/brands/sealy?sort=mattress-first',
+      '/brands/sealy',
       '/brands/tempur-pedic?sort=foundations-first',
       '/collections/pillows',
     ]);

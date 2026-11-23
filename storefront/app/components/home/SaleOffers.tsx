@@ -28,6 +28,7 @@ type PhotoOffer = {
   readonly badge: string;
   readonly gift: string;
   readonly image: SiteImageData;
+  readonly alt: string;
 };
 
 const PHOTO_OFFERS: readonly PhotoOffer[] = [
@@ -40,6 +41,7 @@ const PHOTO_OFFERS: readonly PhotoOffer[] = [
     badge: 'IntelliCoil technology for all-night support',
     gift: 'Plus, $300 free gift!',
     image: SITE_IMAGES.offerStearns,
+    alt: 'Couple sitting together on a Stearns & Foster mattress in a bedroom',
   },
   {
     brand: 'Beautyrest Black',
@@ -49,6 +51,7 @@ const PHOTO_OFFERS: readonly PhotoOffer[] = [
     badge: 'Pocketed coil technology for individualized support',
     gift: 'Plus, $300 free gift!',
     image: SITE_IMAGES.offerBeautyrestBlack,
+    alt: 'Couple relaxing on a Beautyrest Black mattress with the adjustable base raised',
   },
   {
     brand: 'Tempur-Pedic',
@@ -58,6 +61,7 @@ const PHOTO_OFFERS: readonly PhotoOffer[] = [
     badge: 'Legendary pressure relief',
     gift: 'Plus, $300 free gift!',
     image: SITE_IMAGES.offerTempur,
+    alt: 'Woman sitting on a Tempur-Pedic mattress on an adjustable base in a bedroom',
   },
 ];
 
@@ -221,6 +225,7 @@ function PhotoOfferCard({offer}: {offer: PhotoOffer}) {
       <div className="relative mt-5 overflow-hidden">
         <SiteImage
           image={offer.image}
+          alt={offer.alt}
           aspectRatio="5 / 4"
           sizes="(min-width: 768px) 33vw, 100vw"
           className="w-full object-cover motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105"

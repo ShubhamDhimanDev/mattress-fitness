@@ -23,10 +23,7 @@ describe('PartnerBanner', () => {
       screen.getByRole('region', {name: 'Skechers by Serta'}),
     ).toBeInTheDocument();
     const link = screen.getByRole('link');
-    expect(link).toHaveAttribute(
-      'href',
-      '/brands/skechers?sort=mattress-first',
-    );
+    expect(link).toHaveAttribute('href', '/brands/skechers');
     expect(link).toHaveAccessibleName(/shop skechers/i);
   });
 

@@ -35,31 +35,20 @@ function disallowRules(facetParams: readonly string[]): string[] {
   ];
 }
 
-function group(
-  agent: string,
-  options: {crawlDelay?: number; rules: readonly string[]},
-): string {
-  return [
-    `User-agent: ${agent}`,
-    ...(options.crawlDelay === undefined
-      ? []
-      : [`Crawl-delay: ${options.crawlDelay}`]),
-    ...options.rules,
-  ].join('\n');
+function group(agent: string, rules: readonly string[]): string {
+  return [`User-agent: ${agent}`, ...rules].join('\n');
 }
 
 export function buildRobotsTxt(options: RobotsOptions): string {
   const rules = disallowRules(options.facetParams);
-  // A crawler that has its own group ignores the `*` group, so every named group repeats the rules.
+  // A crawler that has its own group ignores the `*` group, so a named group repeats the rules. The Crawl-delay
+  // groups (AhrefsBot, MJ12bot and the like) are gone: Google ignores the directive, it is not part of the standard,
+  // and those bots now fall back to the `*` rules (technical SEO report, section 2).
   const groups = [
-    group('*', {rules}),
-    // Google's ads crawler ignores the `*` group unless it is named.
-    group('adsbot-google', {rules}),
-    group('Nutch', {rules: ['Disallow: /']}),
-    group('AhrefsBot', {crawlDelay: 10, rules}),
-    group('AhrefsSiteAudit', {crawlDelay: 10, rules}),
-    group('MJ12bot', {crawlDelay: 10, rules}),
-    group('Pinterest', {crawlDelay: 1, rules}),
+    group('*', rules),
+    // Google's ads crawler ignores the `*` group unless it is named; the token is written as Google documents it.
+    group('AdsBot-Google', rules),
+    group('Nutch', ['Disallow: /']),
   ];
   const sitemap = options.origin
     ? [`Sitemap: ${options.origin}/sitemap.xml`]

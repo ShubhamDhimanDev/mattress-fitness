@@ -51,6 +51,9 @@ import {
   type SavedQuiz,
 } from '~/lib/quiz/storage';
 import {logWarn} from '~/lib/logging/logger';
+import {canonicalUrl} from '~/lib/seo/canonical';
+import {pageHeadTags} from '~/lib/seo/page-head';
+import {resolveSiteOrigin} from '~/lib/site-origin';
 
 // P6-03 / P6-10: the sleep quiz. REQ-QZ-001 (flow), REQ-QZ-002 (results), REQ-QZ-005 (device storage),
 // REQ-QZ-006 (events through track()), REQ-QZ-007 (guidance-only note). The state lives in the URL
@@ -59,11 +62,14 @@ import {logWarn} from '~/lib/logging/logger';
 export const meta: Route.MetaFunction = ({data}) => [
   ...previewRobotsMeta(data?.source),
   {title: formatPageTitle('Sleep quiz')},
-  {
-    name: 'description',
-    content:
-      'Answer a few quick questions and see the mattresses that best match how you sleep.',
-  },
+  ...pageHeadTags({
+    title: formatPageTitle('Sleep quiz'),
+    description:
+      'Take the Mattress Fitness sleep quiz in Cypress, TX. Answer a few quick questions about how you sleep and see the mattresses that best match you.',
+    // The answers travel in the query string; every step shares the one clean URL.
+    canonical: data?.canonical ?? null,
+    origin: data?.siteOrigin ?? null,
+  }),
 ];
 
 export async function loader({request, context}: Route.LoaderArgs) {
@@ -86,10 +92,18 @@ export async function loader({request, context}: Route.LoaderArgs) {
     state.phase === 'results'
       ? scoreProducts(state.answers, catalog.products, config)
       : null;
+  // Never the request's Host (P-L2).
+  const siteOrigin = resolveSiteOrigin({
+    env: context.env,
+    requestUrl: request.url,
+    isDev: import.meta.env.DEV,
+  });
   return {
     source: catalog.source,
     config,
     outcome,
+    siteOrigin,
+    canonical: canonicalUrl(siteOrigin, '/quiz'),
     // Fixture variant ids are not Shopify ids, so adding them to a real cart must stay disabled.
     canAddToCart: catalog.source === 'shopify',
   };

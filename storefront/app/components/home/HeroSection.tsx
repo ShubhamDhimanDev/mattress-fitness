@@ -99,8 +99,8 @@ export function HeroSection({
           {image ? (
             <Image
               data={image}
-              // Decorative unless the client wrote alt text in admin; the heading carries the meaning.
-              alt={image.altText ?? ''}
+              // The client's alt text from admin; without one, a plain description of the picture.
+              alt={image.altText || 'Made bed in a bright bedroom'}
               aspectRatio="5/6"
               sizes="(min-width: 1024px) 45vw, 100vw"
               loading="eager"
@@ -110,6 +110,7 @@ export function HeroSection({
             // No admin image: the bundled photograph, so the hero is never a bare text panel.
             <SiteImage
               image={SITE_IMAGES.homeHero}
+              alt="Sunlit bedroom with a tufted headboard, white and beige pillows and a red throw on a made bed"
               aspectRatio="5/6"
               sizes="(min-width: 1024px) 45vw, 100vw"
               loading="eager"
