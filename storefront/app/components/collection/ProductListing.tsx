@@ -40,6 +40,8 @@ type ProductListingProps = {
   emptyHeading: string;
   /** Promotional tiles for this listing (collections only), placed by their grid position (REQ-COL-003). */
   promoTiles?: readonly PromoTileView[];
+  /** The sort the server applies when the URL has no `sort` parameter (brand pages: mattresses first). */
+  implicitSort?: SortKey;
 };
 
 /**
@@ -55,13 +57,20 @@ export function ProductListing({
   sortKeys,
   emptyHeading,
   promoTiles = [],
+  implicitSort,
 }: ProductListingProps) {
   const {pathname} = useLocation();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
-  const state = parseFilterParams(searchParams);
+  // A page whose server default is not "featured" (the brand page lists mattresses first) names it here, so the select
+  // and the links built from the state match what the loader showed for a URL without `sort`.
+  const parsedState = parseFilterParams(searchParams);
+  const state =
+    implicitSort && !searchParams.has('sort')
+      ? {...parsedState, sort: implicitSort}
+      : parsedState;
   const base = new URLSearchParams(searchParams);
   const active = countActiveFilters(state);
   const resetKey = hrefForState(pathname, {...state, cursor: null}, base);

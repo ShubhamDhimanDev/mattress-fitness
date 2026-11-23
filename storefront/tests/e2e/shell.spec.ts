@@ -87,7 +87,7 @@ test.describe('REQ-NAV-001 shell: landmarks, skip link and title', () => {
   test('the home page has the descriptive site title', async ({page}) => {
     await gotoReady(page);
     await expect(page).toHaveTitle(
-      'Mattress Fitness | Mattresses, bases and bedding',
+      'Mattress Fitness Cypress TX | Mattresses, Bases & Bedding',
     );
   });
 

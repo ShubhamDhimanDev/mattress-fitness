@@ -45,6 +45,7 @@ describe('the brand constants', () => {
 
   it('builds the favicon and touch icon links from the resized files', () => {
     expect(BRAND_HEAD_LINKS).toEqual([
+      {rel: 'icon', href: '/favicon.ico', sizes: 'any'},
       {
         rel: 'icon',
         type: 'image/png',

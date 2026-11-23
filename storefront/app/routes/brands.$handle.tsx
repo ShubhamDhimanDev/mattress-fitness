@@ -5,9 +5,20 @@ import {BrandHeader} from '~/components/brand/BrandHeader';
 import {ProductListing} from '~/components/collection/ProductListing';
 import {formatPageTitle} from '~/components/layout/documentTitle';
 import {Breadcrumb} from '~/components/ui/Breadcrumb';
-import {SORT_KEYS, parseFilterParams} from '~/lib/filters';
+import {MATTRESS_FIRST_SORT, SORT_KEYS, parseFilterParams} from '~/lib/filters';
 import {previewRobotsMeta} from '~/lib/pages/head';
-import {buildBrandJsonLd, loadBrandPage} from '~/lib/shopify/brand-data';
+import {canonicalUrl} from '~/lib/seo/canonical';
+import {
+  TITLE_MAX,
+  clampAtWord,
+  pageHeadTags,
+  seoTemplates,
+} from '~/lib/seo/page-head';
+import {
+  brandPath,
+  buildBrandJsonLd,
+  loadBrandPage,
+} from '~/lib/shopify/brand-data';
 import {buildBreadcrumbJsonLd} from '~/lib/shopify/jsonld';
 import {tagProducts} from '~/lib/offers-runtime/card-tags-server';
 import {resolveSiteOrigin} from '~/lib/site-origin';
@@ -25,13 +36,21 @@ export const meta: Route.MetaFunction = ({data}) => {
       {name: 'robots', content: 'noindex'},
     ];
   }
-  const description = data.brand.about[0]?.slice(0, MAX_DESCRIPTION_LENGTH);
+  const about = data.brand.about[0]?.slice(0, MAX_DESCRIPTION_LENGTH);
+  const title = seoTemplates.brandTitle(data.brand.name);
   return [
     ...previewRobotsMeta(data.source),
-    {title: formatPageTitle(data.brand.name)},
-    ...(description && data.source === 'shopify'
-      ? [{name: 'description', content: description}]
-      : []),
+    {title: clampAtWord(title, TITLE_MAX)},
+    // The brand's own words when the admin entry has them, otherwise the report's template; both unique per brand.
+    ...pageHeadTags({
+      title,
+      description:
+        about && data.source === 'shopify'
+          ? about
+          : seoTemplates.brandDescription(data.brand.name),
+      canonical: data.canonical,
+      origin: data.siteOrigin,
+    }),
     ...(data.jsonLd ? [{'script:ld+json': data.jsonLd}] : []),
     // Absolute URLs only: no site origin, no breadcrumb markup.
     ...(data.jsonLd && data.breadcrumbJsonLd
@@ -41,7 +60,13 @@ export const meta: Route.MetaFunction = ({data}) => {
 };
 
 export async function loader({context, params, request}: Route.LoaderArgs) {
-  const state = parseFilterParams(new URL(request.url).searchParams);
+  const query = new URL(request.url).searchParams;
+  const parsed = parseFilterParams(query);
+  // Mattresses are listed first unless the shopper chose another sort. It is the server's default, not a URL parameter,
+  // so every link to a brand is the clean /brands/<slug> that robots.txt allows (technical SEO report, section 2).
+  const state = query.has('sort')
+    ? parsed
+    : {...parsed, sort: MATTRESS_FIRST_SORT};
   const page = await loadBrandPage(
     context.storefront,
     params.handle ?? '',
@@ -67,6 +92,8 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
   const real = page.source === 'shopify';
   return {
     ...page,
+    siteOrigin,
+    canonical: canonicalUrl(siteOrigin, brandPath(page.brand.handle)),
     // Sample brands have fictional products: no offer tags for them.
     products: real
       ? await tagProducts(context.env, page.products)
@@ -125,7 +152,17 @@ export default function BrandPage() {
         pageInfo={data.pageInfo}
         filterGroups={data.filterGroups}
         showFilters={real}
-        sortKeys={real ? SORT_KEYS : ['featured']}
+        // "Mattresses first" is the page's default, so it leads the list and replaces "Featured" (which would be the
+        // same URL as the default and could not be chosen).
+        sortKeys={
+          real
+            ? [
+                MATTRESS_FIRST_SORT,
+                ...SORT_KEYS.filter((key) => key !== 'featured'),
+              ]
+            : ['featured']
+        }
+        implicitSort={real ? MATTRESS_FIRST_SORT : undefined}
         emptyHeading={`No ${brand.name} products match these filters`}
       />
 

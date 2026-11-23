@@ -82,7 +82,8 @@ export function ProductItem({
       >
         {product.image ? (
           <Image
-            alt=""
+            // The product title on every card, so current and future products are covered (technical SEO report, section 3).
+            alt={product.title}
             aspectRatio={String(boxRatio(product.image))}
             data={product.image}
             loading={loading}

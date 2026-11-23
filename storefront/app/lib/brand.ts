@@ -52,8 +52,25 @@ export const FOOTER_LOGO = {
   height: 29,
 } as const;
 
+/**
+ * The 1200 x 630 picture shared links show (og:image, twitter:image) on pages with no photo of their own. Null until the
+ * client supplies one: save it as `public/og-image.jpg` (JPG or PNG, under 1 MB, logo and key visual kept in the centre)
+ * and set `{path: '/og-image.jpg', width: 1200, height: 630, alt: '...'}`. Until then shares use the square logo.
+ */
+export const DEFAULT_SHARE_IMAGE: {
+  readonly path: string;
+  readonly width: number;
+  readonly height: number;
+  readonly alt: string;
+} | null = null;
+
+/** Google Search Console's HTML-tag verification token (public by design; supplied with the technical SEO report). */
+export const GOOGLE_SITE_VERIFICATION =
+  'tAP0OBhZ_tIsSbB9doAPL_mVq2LGl91WOJ6r7OkkzcQ';
+
 /** Tags every page's head carries; merged with each route's own `links`. */
 export const BRAND_HEAD_LINKS = [
+  {rel: 'icon', href: '/favicon.ico', sizes: 'any'},
   {rel: 'icon', type: 'image/png', sizes: '48x48', href: logoPath(48)},
   {rel: 'apple-touch-icon', sizes: '180x180', href: logoPath(180)},
 ] as const;

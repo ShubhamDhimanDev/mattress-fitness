@@ -1,4 +1,5 @@
 import {Fragment, lazy, Suspense, type ComponentType} from 'react';
+import {AboutStore} from '~/components/home/AboutStore';
 import {AssuranceBlock} from '~/components/home/AssuranceBlock';
 import {BannerSection} from '~/components/home/BannerSection';
 import {
@@ -113,6 +114,7 @@ export function HomeSections({home, signup = null}: HomeSectionsProps) {
         <LeadForm />
         <VisitSection />
       </div>
+      <AboutStore />
     </div>
   );
 }

@@ -35,6 +35,12 @@ import {productHasBundle} from '~/lib/offers-runtime/product-bundle-server';
 import {sizeOf} from '~/lib/offers-runtime/sizes';
 import {resolveSiteOrigin} from '~/lib/site-origin';
 import {
+  TITLE_MAX,
+  clampAtWord,
+  pageHeadTags,
+  seoTemplates,
+} from '~/lib/seo/page-head';
+import {
   parseSelectedOptions,
   selectVariant,
 } from '~/lib/shopify/variant-selection';
@@ -42,16 +48,31 @@ import {
 export const meta: Route.MetaFunction = ({data}) => {
   if (!data) return [{title: formatPageTitle('Product not found')}];
   const {product} = data;
+  const title = formatPageTitle(product.seoTitle ?? product.title);
+  const photo = product.images[0];
   return [
-    {title: formatPageTitle(product.seoTitle ?? product.title)},
-    ...(product.seoDescription
-      ? [{name: 'description', content: product.seoDescription}]
-      : []),
+    {title: clampAtWord(title, TITLE_MAX)},
     // Offer-only products (Extend price points, services, gifts, protectors) are not content (K-L3).
     ...(data.offerOnly ? [{name: 'robots', content: 'noindex,follow'}] : []),
-    ...(data.canonical
-      ? [{tagName: 'link', rel: 'canonical', href: data.canonical}]
-      : []),
+    // The admin's SEO description wins; otherwise the report's template, which names the product so it is unique.
+    ...pageHeadTags({
+      title,
+      description:
+        product.seoDescription ??
+        seoTemplates.productDescription(product.title),
+      canonical: data.canonical,
+      origin: data.siteOrigin,
+      type: 'product',
+      // Shares show the product's own photo.
+      image: photo
+        ? {
+            url: photo.url,
+            alt: photo.altText ?? product.title,
+            width: photo.width,
+            height: photo.height,
+          }
+        : null,
+    }),
     {'script:ld+json': data.productJsonLd},
     // Breadcrumb items must be absolute URLs, so without a site origin there is no breadcrumb markup.
     ...(data.breadcrumbJsonLd
@@ -163,6 +184,7 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     // renders nothing when no size has a complete set in stock. False = the card is not mounted and costs nothing.
     bundleExpected: hasBundle,
     canonical: siteOrigin ? `${siteOrigin}/products/${product.handle}` : null,
+    siteOrigin,
     // Reviews: the section exists only with a provider; the aggregate (stars, rating markup) only when it has real reviews.
     reviewsEnabled: reviews.enabled,
     rating: reviews.aggregate,

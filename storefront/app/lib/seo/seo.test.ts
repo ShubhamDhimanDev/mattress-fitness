@@ -198,12 +198,18 @@ describe('robots.txt (REQ-SEO-001)', () => {
         (g) =>
           g.startsWith('User-agent') && !g.split('\n').includes('Disallow: /'),
       );
-    expect(groups.length).toBeGreaterThan(3);
+    // The default group and AdsBot-Google (which ignores the `*` group).
+    expect(groups).toHaveLength(2);
+    expect(groups[1]?.split('\n')[0]).toBe('User-agent: AdsBot-Google');
     for (const group of groups) {
       expect(group.split('\n')).toEqual(
         expect.arrayContaining(['Disallow: /cart$', 'Disallow: /quiz?']),
       );
     }
+  });
+
+  it('has no Crawl-delay line, which is not part of the standard (technical SEO report)', () => {
+    expect(text).not.toMatch(/crawl-delay/i);
   });
 
   it('keeps the cart blocked for a crawler that ignores the $ end anchor', () => {

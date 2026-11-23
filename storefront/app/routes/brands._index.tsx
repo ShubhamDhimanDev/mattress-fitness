@@ -3,25 +3,43 @@ import {withLeadSort} from '~/lib/shopify/brand-path';
 import {Image} from '~/lib/hydrogen/image';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/brands._index';
-import {formatPageTitle} from '~/components/layout/documentTitle';
 import {Breadcrumb} from '~/components/ui/Breadcrumb';
 import {cardStyles} from '~/components/ui/Card';
 import {cn} from '~/components/ui/cn';
 import {previewRobotsMeta} from '~/lib/pages/head';
+import {canonicalUrl} from '~/lib/seo/canonical';
+import {pageHeadTags, seoTemplates} from '~/lib/seo/page-head';
+import {resolveSiteOrigin} from '~/lib/site-origin';
 import {loadBrandsIndex} from '~/lib/shopify/brand-data';
 
 // Brand index (REQ-COL-005, P3B-06): every `brand` metaobject, linking to its page.
 
+const BRANDS_TITLE = seoTemplates.collectionTitle('Mattress Brands');
+
 export const meta: Route.MetaFunction = ({data}) => [
   ...previewRobotsMeta(data?.source),
-  {title: formatPageTitle('Brands')},
+  {title: BRANDS_TITLE},
+  ...pageHeadTags({
+    title: BRANDS_TITLE,
+    description:
+      'Shop Serta, Sealy, Tempur-Pedic, Beautyrest, Stearns & Foster, Casper and more mattress brands at Mattress Fitness in Cypress, TX. Compare feels and sizes.',
+    canonical: data?.canonical ?? null,
+    origin: data?.siteOrigin ?? null,
+  }),
 ];
 
-export async function loader({context}: Route.LoaderArgs) {
+export async function loader({context, request}: Route.LoaderArgs) {
+  // Never the request's Host (P-L2).
+  const siteOrigin = resolveSiteOrigin({
+    env: context.env,
+    requestUrl: request.url,
+    isDev: import.meta.env.DEV,
+  });
   // Sample brands are a development aid; production never shows them.
-  return loadBrandsIndex(context.storefront, {
+  const index = await loadBrandsIndex(context.storefront, {
     allowFixtures: !import.meta.env.PROD,
   });
+  return {...index, siteOrigin, canonical: canonicalUrl(siteOrigin, '/brands')};
 }
 
 export default function BrandsIndex() {

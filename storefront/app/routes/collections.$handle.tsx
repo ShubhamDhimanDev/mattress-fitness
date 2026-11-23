@@ -13,19 +13,34 @@ import {buildBreadcrumbJsonLd, buildFaqJsonLd} from '~/lib/shopify/jsonld';
 import {isValidHandle, loadCollectionPage} from '~/lib/shopify/collection-data';
 import {loadPromoTiles} from '~/lib/shopify/promo-data';
 import {showsPromoTiles} from '~/lib/shopify/promo-placement';
-import {canonicalMeta, canonicalUrl} from '~/lib/seo/canonical';
+import {canonicalUrl} from '~/lib/seo/canonical';
+import {
+  TITLE_MAX,
+  clampAtWord,
+  pageHeadTags,
+  seoTemplates,
+} from '~/lib/seo/page-head';
 import {tagProducts} from '~/lib/offers-runtime/card-tags-server';
 import {resolveSiteOrigin} from '~/lib/site-origin';
 
 export const meta: Route.MetaFunction = ({data}) => {
   if (!data) return [{title: formatPageTitle('Collection not found')}];
+  const {collection} = data;
+  // The admin's SEO title and description win; otherwise the report's templates (location keyword, unique per page).
+  const title = collection.seoTitle
+    ? formatPageTitle(collection.seoTitle)
+    : seoTemplates.collectionTitle(collection.title);
   return [
-    {title: formatPageTitle(data.collection.seoTitle ?? data.collection.title)},
+    {title: clampAtWord(title, TITLE_MAX)},
     // Every filtered, sorted or paginated view points at the plain collection URL (DEC-044, SEO_POLICY.md).
-    ...canonicalMeta(data.canonicalHref),
-    ...(data.collection.seoDescription
-      ? [{name: 'description', content: data.collection.seoDescription}]
-      : []),
+    ...pageHeadTags({
+      title,
+      description:
+        collection.seoDescription ??
+        seoTemplates.collectionDescription(collection.title),
+      canonical: data.canonicalHref,
+      origin: data.siteOrigin,
+    }),
     ...(data.breadcrumbJsonLd
       ? [{'script:ld+json': data.breadcrumbJsonLd}]
       : []),
@@ -76,6 +91,7 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     promoTiles,
     breadcrumbJsonLd,
     canonicalHref: canonicalUrl(origin, collectionPath),
+    siteOrigin: origin,
     faqJsonLd: buildFaqJsonLd(page.collection.faqs),
   };
 }
