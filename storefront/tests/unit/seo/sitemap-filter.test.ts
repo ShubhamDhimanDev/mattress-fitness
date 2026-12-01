@@ -1,5 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {
+  applySitemapListing,
   dropProductEntries,
   isEmptySitemapBody,
   EMPTY_SITEMAP_MARKER,
@@ -61,5 +62,64 @@ describe('offerOnlyHandlesFrom', () => {
     ).toEqual(new Set(['a', 'b']));
     expect(offerOnlyHandlesFrom(null)).toEqual(new Set());
     expect(offerOnlyHandlesFrom(undefined)).toEqual(new Set());
+  });
+});
+
+// REQ-SEO-001: the sitemap matches the owner's list (2026-12-01): category collections only, two pages excluded.
+const entries = (type: string, ...handles: string[]) =>
+  `<?xml version="1.0"?><urlset>${handles
+    .map((h) => `<url><loc>https://www.example.com/${type}/${h}</loc></url>`)
+    .join('\n')}</urlset>`;
+const listed = (out: string) =>
+  [...out.matchAll(/<loc>[^<]*\/([^/<]+)<\/loc>/g)].map((m) => m[1]);
+
+describe('applySitemapListing (REQ-SEO-001)', () => {
+  it('lists only the four category collections, not brand collections or frontpage', () => {
+    const out = applySitemapListing(
+      'collections',
+      entries(
+        'collections',
+        'frontpage',
+        'mattresses',
+        'serta',
+        'tempur',
+        'foundations-and-bases',
+        'furniture',
+        'bedding',
+        'mattresses-sale',
+      ),
+    );
+    expect(listed(out)).toEqual([
+      'mattresses',
+      'foundations-and-bases',
+      'furniture',
+      'bedding',
+    ]);
+  });
+
+  it('drops the contact and data-sharing pages and keeps every other page', () => {
+    const out = applySitemapListing(
+      'pages',
+      entries(
+        'pages',
+        'contact',
+        'data-sharing-opt-out',
+        'website-accessibility',
+        'submission-policy',
+        'contact-us',
+      ),
+    );
+    expect(listed(out)).toEqual([
+      'website-accessibility',
+      'submission-policy',
+      'contact-us',
+    ]);
+  });
+
+  it('leaves products and articles untouched', () => {
+    const products = entries('products', 'a', 'b');
+    expect(applySitemapListing('products', products)).toBe(products);
+    const articles = entries('blogs', 'news/x');
+    expect(applySitemapListing('articles', articles)).toBe(articles);
   });
 });

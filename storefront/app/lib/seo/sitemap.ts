@@ -7,12 +7,15 @@
 
 import {isIndexablePath} from '~/lib/seo/canonical';
 
-/** The resource types the sitemap index lists. Metaobjects are left out: they have no page of their own. */
+/**
+ * The resource types the sitemap index lists. Metaobjects are left out: they have no page of their own. Blog index
+ * pages are left out too (owner's sitemap, 2026-12-01: Shopify's default `news` blog has no content); published
+ * articles are still listed.
+ */
 export const SITEMAP_TYPES = [
   'products',
   'collections',
   'pages',
-  'blogs',
   'articles',
 ] as const;
 export type SitemapType = (typeof SITEMAP_TYPES)[number];
@@ -76,7 +79,6 @@ export function sitemapLink(
       return `${origin}/collections/${path}`;
     case 'pages':
       return `${origin}/pages/${path}`;
-    case 'blogs':
     case 'articles':
       return `${origin}/blogs/${path}`;
     default:
@@ -171,6 +173,26 @@ export function isEmptySitemapBody(xml: string): boolean {
 }
 
 /**
+ * Removes the `<url>` entries whose `<loc>` path `keep` refuses. An entry without a readable `<loc>` is left as it is.
+ */
+export function filterSitemapEntries(
+  xml: string,
+  keep: (pathname: string) => boolean,
+): string {
+  return xml.replace(/<url>[\s\S]*?<\/url>/g, (block) => {
+    const loc = /<loc>([^<]*)<\/loc>/.exec(block)?.[1];
+    if (loc === undefined) return block;
+    let path: string;
+    try {
+      path = new URL(loc).pathname;
+    } catch {
+      return block;
+    }
+    return keep(path) ? block : '';
+  });
+}
+
+/**
  * Removes the `<url>` entries of the given product handles from Shopify's product sitemap XML (offer-only products,
  * K-L3). Matching is on the `<loc>` path `/products/<handle>` after the same encoding the links were built with.
  */
@@ -182,17 +204,58 @@ export function dropProductEntries(
   const excluded = new Set(
     [...handles].map((handle) => `/products/${encodeURIComponent(handle)}`),
   );
-  return xml.replace(/<url>[\s\S]*?<\/url>/g, (block) => {
-    const loc = /<loc>([^<]*)<\/loc>/.exec(block)?.[1];
-    if (loc === undefined) return block;
-    let path: string;
-    try {
-      path = new URL(loc).pathname;
-    } catch {
-      return block;
+  return filterSitemapEntries(xml, (path) => !excluded.has(path));
+}
+
+/**
+ * The only collections the sitemap lists: the four category collections (owner's sitemap, 2026-12-01). The brand
+ * collections (`serta`, `tempur`, ...) duplicate the `/brands/<handle>` pages, which are listed instead, and
+ * `frontpage` is Shopify's default home page collection. A new category collection must be added here to be listed.
+ */
+export const SITEMAP_COLLECTION_HANDLES: ReadonlySet<string> = new Set([
+  'mattresses',
+  'foundations-and-bases',
+  'furniture',
+  'bedding',
+]);
+
+/** Shopify pages kept out of the sitemap (owner's sitemap, 2026-12-01); every other published page is listed. */
+export const SITEMAP_EXCLUDED_PAGE_HANDLES: ReadonlySet<string> = new Set([
+  'contact',
+  'data-sharing-opt-out',
+]);
+
+const pathsOf = (prefix: string, handles: ReadonlySet<string>) =>
+  new Set(
+    [...handles].map((handle) => `${prefix}/${encodeURIComponent(handle)}`),
+  );
+
+const LISTED_COLLECTION_PATHS = pathsOf(
+  '/collections',
+  SITEMAP_COLLECTION_HANDLES,
+);
+const EXCLUDED_PAGE_PATHS = pathsOf('/pages', SITEMAP_EXCLUDED_PAGE_HANDLES);
+
+/** Applies the collection allow-list and the page exclusions to one Shopify sitemap page; other types pass through. */
+export function applySitemapListing(type: SitemapType, xml: string): string {
+  switch (type) {
+    case 'collections':
+      return filterSitemapEntries(xml, (path) =>
+        LISTED_COLLECTION_PATHS.has(path),
+      );
+    case 'pages':
+      return filterSitemapEntries(
+        xml,
+        (path) => !EXCLUDED_PAGE_PATHS.has(path),
+      );
+    case 'products':
+    case 'articles':
+      return xml;
+    default: {
+      const unhandled: never = type;
+      return unhandled;
     }
-    return excluded.has(path) ? '' : block;
-  });
+  }
 }
 
 /**
