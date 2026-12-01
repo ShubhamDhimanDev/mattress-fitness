@@ -268,7 +268,6 @@ describe('sitemap links (REQ-SEO-001)', () => {
     ['products', 'queen-hybrid', `${ORIGIN}/products/queen-hybrid`],
     ['collections', 'firm-mattresses', `${ORIGIN}/collections/firm-mattresses`],
     ['pages', 'about-us', `${ORIGIN}/pages/about-us`],
-    ['blogs', 'news', `${ORIGIN}/blogs/news`],
     // Article handles arrive as blog/article, the shape of the /blogs/:blog/:article route.
     ['articles', 'news/how-to-choose', `${ORIGIN}/blogs/news/how-to-choose`],
   ])('%s %s', (type, handle, expected) => {
@@ -302,6 +301,9 @@ describe('sitemap links (REQ-SEO-001)', () => {
   it('has no link for a type that is not listed (metaobjects have no page)', () => {
     expect(sitemapLink('metaObjects', ORIGIN, 'brand/acme')).toBeNull();
     expect(isSitemapType('metaObjects')).toBe(false);
+    // Blog index pages are not listed (owner's sitemap, 2026-12-01); articles are.
+    expect(sitemapLink('blogs', ORIGIN, 'news')).toBeNull();
+    expect(isSitemapType('blogs')).toBe(false);
     expect(isSitemapType('constructor')).toBe(false);
     expect(SITEMAP_TYPES.every((type) => isSitemapType(type))).toBe(true);
   });

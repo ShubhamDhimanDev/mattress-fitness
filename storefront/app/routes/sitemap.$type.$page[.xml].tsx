@@ -3,6 +3,7 @@ import {getSitemap} from '~/lib/hydrogen/sitemap';
 import {loadOfferOnlyHandles} from '~/lib/shopify/offer-only';
 import {
   EMPTY_SITEMAP_MARKER,
+  applySitemapListing,
   bareUrlRedirect,
   dropProductEntries,
   isEmptySitemapBody,
@@ -51,5 +52,7 @@ export async function loader({
   if (params.type === 'products') {
     xml = dropProductEntries(xml, await loadOfferOnlyHandles(storefront));
   }
+  // Only the category collections, and not the excluded pages (owner's sitemap, 2026-12-01).
+  xml = applySitemapListing(params.type, xml);
   return sitemapResponse(new Response(xml, response), request);
 }

@@ -99,12 +99,13 @@ describe('sitemap index route', () => {
       '/sitemap/products/2.xml',
       '/sitemap/collections/1.xml',
       '/sitemap/pages/1.xml',
-      '/sitemap/blogs/1.xml',
       '/sitemap/articles/1.xml',
       '/sitemap/extras.xml',
     ]) {
       expect(xml).toContain(`<loc>${SITE}${path}</loc>`);
     }
+    // Blog index pages are not listed (owner's sitemap, 2026-12-01).
+    expect(xml).not.toContain('/sitemap/blogs/');
     expect(xml).not.toContain('metaObjects');
     expect(xml).not.toContain('evil.example');
   });
