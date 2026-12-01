@@ -59,16 +59,22 @@ describe('pageHeadTags (REQ-SEO-001)', () => {
     expect(tag(tags, 'og:image')).toBe(tag(tags, 'twitter:image'));
   });
 
-  it('uses the square logo as a small card until a 1200 x 630 picture is configured', () => {
+  it('shares the square logo as a small card while no 1200 x 630 picture is configured, with the full image set', () => {
     const tags = pageHeadTags({
       title: 'Home',
       description: HOME_DESCRIPTION,
       canonical: `${ORIGIN}/`,
       origin: ORIGIN,
     });
-    expect(tag(tags, 'og:image')).toBe(
-      `${ORIGIN}/brand/mattress-fitness-logo-512.png`,
-    );
+    const image = `${ORIGIN}/brand/mattress-fitness-logo-512.png`;
+    expect(tag(tags, 'og:image')).toBe(image);
+    expect(tag(tags, 'og:image:secure_url')).toBe(image);
+    expect(tag(tags, 'og:image:type')).toBe('image/png');
+    expect(tag(tags, 'og:image:width')).toBe('512');
+    expect(tag(tags, 'og:image:height')).toBe('512');
+    expect(tag(tags, 'og:image:alt')).toBe('Mattress Fitness logo');
+    expect(tag(tags, 'twitter:image')).toBe(image);
+    expect(tag(tags, 'twitter:image:alt')).toBe(tag(tags, 'og:image:alt'));
     expect(tag(tags, 'twitter:card')).toBe('summary');
   });
 

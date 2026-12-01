@@ -368,10 +368,10 @@ describe('extra sitemap entries: brands only when real (REQ-SEO-001, REQ-COL-005
   const locs = (input: Parameters<typeof extraSitemapEntries>[0]) =>
     extraSitemapEntries(input).map((entry) => entry.loc);
 
-  it('lists the home page and collection index, and nothing about brands without real data', () => {
+  it('lists the home page and the quiz, and nothing about brands without real data', () => {
     expect(locs({origin: ORIGIN, brandPaths: []})).toEqual([
       `${ORIGIN}/`,
-      `${ORIGIN}/collections`,
+      `${ORIGIN}/quiz`,
     ]);
   });
 
@@ -383,7 +383,7 @@ describe('extra sitemap entries: brands only when real (REQ-SEO-001, REQ-COL-005
       }),
     ).toEqual([
       `${ORIGIN}/`,
-      `${ORIGIN}/collections`,
+      `${ORIGIN}/quiz`,
       `${ORIGIN}/brands`,
       `${ORIGIN}/brands/acme-sleep`,
       `${ORIGIN}/brands/zen-rest`,
@@ -397,7 +397,7 @@ describe('extra sitemap entries: brands only when real (REQ-SEO-001, REQ-COL-005
     });
     expect(result).toEqual([
       `${ORIGIN}/`,
-      `${ORIGIN}/collections`,
+      `${ORIGIN}/quiz`,
       `${ORIGIN}/brands`,
       `${ORIGIN}/brands/acme-sleep`,
     ]);

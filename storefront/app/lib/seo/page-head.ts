@@ -47,6 +47,8 @@ export type ShareImage = {
   readonly alt?: string | null;
   readonly width?: number | null;
   readonly height?: number | null;
+  /** MIME type, when known (the bundled share image). */
+  readonly type?: string | null;
 };
 
 export type PageHeadInput = {
@@ -80,6 +82,7 @@ function resolveImage(
         alt: DEFAULT_SHARE_IMAGE.alt,
         width: DEFAULT_SHARE_IMAGE.width,
         height: DEFAULT_SHARE_IMAGE.height,
+        type: DEFAULT_SHARE_IMAGE.type,
       },
       large: true,
     };
@@ -91,6 +94,7 @@ function resolveImage(
       alt: `${BRAND_NAME} logo`,
       width: 512,
       height: 512,
+      type: 'image/png',
     },
     large: false,
   };
@@ -119,6 +123,13 @@ export function pageHeadTags(input: PageHeadInput): MetaTag[] {
     ...(picture
       ? [
           {property: 'og:image', content: picture.image.url},
+          // Some scrapers read this tag instead of og:image; only for https (the dev origin is http).
+          ...(isHttps(picture.image.url)
+            ? [{property: 'og:image:secure_url', content: picture.image.url}]
+            : []),
+          ...(picture.image.type
+            ? [{property: 'og:image:type', content: picture.image.type}]
+            : []),
           ...(picture.image.width
             ? [
                 {

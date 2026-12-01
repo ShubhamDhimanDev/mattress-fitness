@@ -131,11 +131,12 @@ export type ExtraSitemapInput = {
 };
 
 /**
- * The pages Shopify's sitemap does not list. The home page and the collection index are static; brands are listed only when the caller found real data, and shop policies only when they exist. Every path is checked against the same indexable
+ * The pages Shopify's sitemap does not list. The home page and the quiz are static; brands are listed only when the caller found real data, and shop policies only when they exist. Every path is checked against the same indexable
  * rule as the canonical link, and duplicates are removed.
  */
 export function extraSitemapEntries(input: ExtraSitemapInput): SitemapEntry[] {
-  const fixed = ['/', '/collections'];
+  // Home and the quiz. The `/collections` index is not listed: every collection has its own entry from Shopify.
+  const fixed = ['/', '/quiz'];
   const brandIndex = input.brandPaths.length > 0 ? ['/brands'] : [];
   const paths = [
     ...fixed,
