@@ -6,7 +6,26 @@ import type {SupportPhone} from '~/lib/navigation';
 
 export const BUSINESS_ADDRESS = {
   lines: ['24324 Northwest Freeway, Suite 200', 'Cypress, TX 77429'],
+  // The same address in parts, for the structured data (lib/seo/organization.ts); a test keeps the two in step.
+  street: '24324 Northwest Freeway, Suite 200',
+  city: 'Cypress',
+  region: 'TX',
+  postalCode: '77429',
 } as const;
+
+/**
+ * Opening hours, as the client supplied them to the SEO agency (schema brief, 2026-12-01); the owner confirmed them
+ * correct the same day. They are used only in the structured data: no page shows them. Google compares them with the
+ * Business Profile, so keep the two in step; change them here and nowhere else.
+ */
+export const BUSINESS_HOURS = [
+  {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: '10:00',
+    closes: '20:00',
+  },
+  {days: ['Sunday'], opens: '11:00', closes: '18:00'},
+] as const;
 
 /** The one support number (header, mobile menu, footer and the home page). */
 export const BUSINESS_PHONE: SupportPhone = {

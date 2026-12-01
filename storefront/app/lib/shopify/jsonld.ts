@@ -10,17 +10,27 @@ import {centsOf} from '~/lib/shopify/common';
 import {selectionToSearch} from '~/lib/shopify/variant-selection';
 import {fromCents} from '~/lib/money';
 import type {ReviewsAggregate} from '~/lib/reviews/provider';
+import {organizationId} from '~/lib/seo/organization';
 import type {FaqView, ProductPageView, VariantView} from '~/lib/shopify/types';
 
 type JsonLd = Record<string, unknown>;
 
 const IN_STOCK = 'https://schema.org/InStock';
 const OUT_OF_STOCK = 'https://schema.org/OutOfStock';
+const NEW_CONDITION = 'https://schema.org/NewCondition';
+
+/** Google stops showing a price once `priceValidUntil` passes, so it is a year from the page's own render, never fixed. */
+export function priceValidUntil(now: Date): string {
+  const until = new Date(now);
+  until.setUTCFullYear(until.getUTCFullYear() + 1);
+  return until.toISOString().slice(0, 10);
+}
 
 function offerFor(
   product: ProductPageView,
   variant: VariantView,
   origin: string | null,
+  validUntil: string,
 ): JsonLd | null {
   const cents = centsOf(variant.price);
   if (cents === null) return null;
@@ -37,6 +47,10 @@ function offerFor(
     price: fromCents(cents),
     priceCurrency: 'USD',
     availability: variant.available ? IN_STOCK : OUT_OF_STOCK,
+    itemCondition: NEW_CONDITION,
+    priceValidUntil: validUntil,
+    // The Organization defined on the home page; an `@id` must be absolute, so none without an origin.
+    ...(origin ? {seller: {'@id': organizationId(origin)}} : {}),
   };
 }
 
@@ -62,9 +76,11 @@ export function buildProductJsonLd(
   product: ProductPageView,
   origin: string | null,
   rating: ReviewsAggregate | null = null,
+  now: Date = new Date(),
 ): JsonLd {
+  const validUntil = priceValidUntil(now);
   const offers = product.variants.flatMap((variant) => {
-    const offer = offerFor(product, variant, origin);
+    const offer = offerFor(product, variant, origin, validUntil);
     return offer ? [offer] : [];
   });
   const prices = product.variants
@@ -79,8 +95,15 @@ export function buildProductJsonLd(
   return {
     '@context': 'https://schema.org',
     '@type': 'Product',
+    ...(origin ? {'@id': `${origin}/products/${product.handle}#product`} : {}),
+    ...(origin
+      ? {mainEntityOfPage: `${origin}/products/${product.handle}`}
+      : {}),
     name: product.title,
     ...(origin ? {url: `${origin}/products/${product.handle}`} : {}),
+    ...(product.productType.trim()
+      ? {category: product.productType.trim()}
+      : {}),
     ...(description ? {description} : {}),
     ...(product.images.length > 0
       ? {image: product.images.map((image) => image.url)}

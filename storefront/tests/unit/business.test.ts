@@ -22,6 +22,14 @@ describe('the store details', () => {
     );
   });
 
+  it('has the address in parts, matching the printed lines (the structured data reads the parts)', () => {
+    const {street, city, region, postalCode} = BUSINESS_ADDRESS;
+    expect(BUSINESS_ADDRESS.lines).toEqual([
+      street,
+      `${city}, ${region} ${postalCode}`,
+    ]);
+  });
+
   it('builds an OpenStreetMap embed centred on the store, with a pin', () => {
     const url = new URL(mapEmbedUrl());
     expect(url.origin).toBe('https://www.openstreetmap.org');
