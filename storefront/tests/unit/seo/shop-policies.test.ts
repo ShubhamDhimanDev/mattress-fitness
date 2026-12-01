@@ -122,11 +122,11 @@ describe('extra sitemap entries with policies', () => {
     }).map((entry) => entry.loc);
 
   it('adds only the policies that exist, and none by default', () => {
-    expect(locs()).toEqual([`${ORIGIN}/`, `${ORIGIN}/collections`]);
-    expect(locs([])).toEqual([`${ORIGIN}/`, `${ORIGIN}/collections`]);
+    expect(locs()).toEqual([`${ORIGIN}/`, `${ORIGIN}/quiz`]);
+    expect(locs([])).toEqual([`${ORIGIN}/`, `${ORIGIN}/quiz`]);
     expect(locs(['/policies/refund-policy'])).toEqual([
       `${ORIGIN}/`,
-      `${ORIGIN}/collections`,
+      `${ORIGIN}/quiz`,
       `${ORIGIN}/policies/refund-policy`,
     ]);
   });

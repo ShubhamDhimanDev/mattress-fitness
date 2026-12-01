@@ -233,7 +233,7 @@ describe('extra sitemap route: brands only when real', () => {
       ),
     );
     expect(xml).toContain(`<loc>${SITE}/</loc>`);
-    expect(xml).toContain(`<loc>${SITE}/collections</loc>`);
+    expect(xml).toContain(`<loc>${SITE}/quiz</loc>`);
     expect(xml).toContain(`<loc>${SITE}/brands</loc>`);
     expect(xml).toContain(`<loc>${SITE}/brands/acme-sleep</loc>`);
     // There are no store pages (single store, DEC-141).
@@ -256,7 +256,7 @@ describe('extra sitemap route: brands only when real', () => {
         ),
       );
       expect(xml).not.toContain('/brands');
-      expect(xml).toContain(`<loc>${SITE}/collections</loc>`);
+      expect(xml).toContain(`<loc>${SITE}/quiz</loc>`);
     }
   });
 
@@ -298,7 +298,7 @@ describe('extra sitemap route: brands only when real', () => {
       ),
     );
     expect(xml).not.toContain('/policies');
-    expect(xml).toContain(`<loc>${SITE}/collections</loc>`);
+    expect(xml).toContain(`<loc>${SITE}/quiz</loc>`);
   });
 });
 

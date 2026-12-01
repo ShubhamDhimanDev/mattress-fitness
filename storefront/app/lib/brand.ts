@@ -53,14 +53,17 @@ export const FOOTER_LOGO = {
 } as const;
 
 /**
- * The 1200 x 630 picture shared links show (og:image, twitter:image) on pages with no photo of their own. Null until the
- * client supplies one: save it as `public/og-image.jpg` (JPG or PNG, under 1 MB, logo and key visual kept in the centre)
- * and set `{path: '/og-image.jpg', width: 1200, height: 630, alt: '...'}`. Until then shares use the square logo.
+ * The 1200 x 630 picture shared links show (og:image, twitter:image) on pages with no photo of their own. While null,
+ * shares use the square logo (`/brand/mattress-fitness-logo-512.png`) as a small card (owner, 2026-12-01). Once the
+ * client's `public/images/og-default.jpg` (JPG, under 1 MB) is in the repository, set it to:
+ * `{path: '/images/og-default.jpg', width: 1200, height: 630, type: 'image/jpeg',
+ *   alt: 'Mattress Fitness bedroom display with white bedding and a red throw, Cypress TX'}`.
  */
 export const DEFAULT_SHARE_IMAGE: {
   readonly path: string;
   readonly width: number;
   readonly height: number;
+  readonly type: string;
   readonly alt: string;
 } | null = null;
 
