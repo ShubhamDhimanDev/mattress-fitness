@@ -8,6 +8,7 @@ import type {RootLoader} from '~/root';
 import {loadHome} from '~/lib/shopify/home-data';
 import {canonicalUrl} from '~/lib/seo/canonical';
 import {HOME_DESCRIPTION, pageHeadTags} from '~/lib/seo/page-head';
+import {buildHomeJsonLd} from '~/lib/seo/organization';
 import {resolveSiteOrigin} from '~/lib/site-origin';
 
 // The newsletter pop-up (CR-34) loads only on the home page and only when the signup is on; a chunk that cannot be
@@ -29,6 +30,8 @@ export const meta: Route.MetaFunction = ({data}) => [
     canonical: data?.canonical ?? null,
     origin: data?.siteOrigin ?? null,
   }),
+  // Organization, WebSite and FurnitureStore (schema brief 2026-12-01); none without a site origin.
+  ...(data?.businessJsonLd ? [{'script:ld+json': data.businessJsonLd}] : []),
 ];
 
 export async function loader({context, request}: Route.LoaderArgs) {
@@ -42,6 +45,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
     ...(await loadHome(context.storefront)),
     siteOrigin,
     canonical: canonicalUrl(siteOrigin, '/'),
+    businessJsonLd: buildHomeJsonLd(siteOrigin),
   };
 }
 

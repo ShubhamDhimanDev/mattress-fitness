@@ -436,6 +436,7 @@ describe('REQ-PDP-005 product page state and rating markup', () => {
     handle: 'queen',
     title: 'Queen',
     vendor: 'Acme',
+    productType: 'Mattresses',
     description: [],
     seoDescription: null,
     images: [],

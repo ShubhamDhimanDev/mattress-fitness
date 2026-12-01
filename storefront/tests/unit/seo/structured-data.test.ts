@@ -8,6 +8,7 @@ import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
   buildProductJsonLd,
+  priceValidUntil,
 } from '~/lib/shopify/jsonld';
 import {mapProductPage} from '~/lib/shopify/product';
 import type {ProductPageView} from '~/lib/shopify/types';
@@ -321,7 +322,9 @@ describe('Product JSON-LD without a site origin (REQ-SEO-001, P-L2)', () => {
     const strip = (ld: Json) =>
       JSON.parse(
         JSON.stringify(ld, (key, value: unknown) =>
-          key === 'url' ? undefined : value,
+          ['url', '@id', 'mainEntityOfPage', 'seller'].includes(key)
+            ? undefined
+            : value,
         ),
       ) as Json;
     expect(strip(buildProductJsonLd(product(), null))).toEqual(
@@ -358,5 +361,67 @@ describe('Brand JSON-LD (REQ-COL-005)', () => {
     expect(ld.url).toBe(`${ORIGIN}/brands/acme-sleep`);
     expect(ratingKeys(ld)).toEqual([]);
     expect(buildBrandJsonLd(brand, null)).not.toHaveProperty('url');
+  });
+});
+
+describe('Product JSON-LD additions from the schema brief (REQ-SEO-001)', () => {
+  const NOW = new Date('2026-12-01T09:30:00Z');
+  const offersOf = (ld: Json) => (ld.offers as {offers: Json[]}).offers;
+
+  it('names the product, its page and its category, from the page and Shopify product type', () => {
+    const view = product((v) => ({...v, productType: ' Mattresses '}));
+    const ld = buildProductJsonLd(view, ORIGIN, null, NOW);
+    expect(ld['@id']).toBe(`${ORIGIN}/products/${view.handle}#product`);
+    expect(ld.mainEntityOfPage).toBe(`${ORIGIN}/products/${view.handle}`);
+    expect(ld.category).toBe('Mattresses');
+  });
+
+  it('leaves out the category when Shopify has no product type, and the ids without an origin', () => {
+    const ld = buildProductJsonLd(
+      product((v) => ({...v, productType: ' '})),
+      null,
+      null,
+      NOW,
+    );
+    expect(ld).not.toHaveProperty('category');
+    expect(ld).not.toHaveProperty('@id');
+    expect(ld).not.toHaveProperty('mainEntityOfPage');
+  });
+
+  it('gives every offer a new condition, a price validity a year ahead and the Organization as seller', () => {
+    const ld = buildProductJsonLd(product(), ORIGIN, null, NOW);
+    expect(offersOf(ld).length).toBeGreaterThan(1);
+    for (const offer of offersOf(ld)) {
+      expect(offer.itemCondition).toBe('https://schema.org/NewCondition');
+      expect(offer.priceValidUntil).toBe('2027-12-01');
+      expect(offer.seller).toEqual({'@id': `${ORIGIN}/#organization`});
+    }
+  });
+
+  it('gives a single offer the same fields, and leaves the seller out without an origin', () => {
+    const single = product((v) => ({...v, variants: [v.variants[0]]}));
+    const offer = buildProductJsonLd(single, ORIGIN, null, NOW).offers as Json;
+    expect(offer.itemCondition).toBe('https://schema.org/NewCondition');
+    expect(offer.priceValidUntil).toBe('2027-12-01');
+    const bare = buildProductJsonLd(single, null, null, NOW).offers as Json;
+    expect(bare).not.toHaveProperty('seller');
+    expect(bare.priceValidUntil).toBe('2027-12-01');
+  });
+
+  it('adds no rating or review markup', () => {
+    expect(
+      ratingKeys(buildProductJsonLd(product(), ORIGIN, null, NOW)),
+    ).toEqual([]);
+  });
+});
+
+describe('priceValidUntil (REQ-SEO-001)', () => {
+  it.each([
+    ['2026-12-01T09:30:00Z', '2027-12-01'],
+    ['2026-12-31T23:59:59Z', '2027-12-31'],
+    // A leap day has no counterpart a year on; the date rolls to the next day rather than failing.
+    ['2028-02-29T10:00:00Z', '2029-03-01'],
+  ])('%s gives %s', (now, expected) => {
+    expect(priceValidUntil(new Date(now))).toBe(expected);
   });
 });

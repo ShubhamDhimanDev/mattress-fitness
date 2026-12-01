@@ -100,6 +100,12 @@ function resolveImage(
   };
 }
 
+/** The absolute URL of the picture shared for the site as a whole (also the structured data's `image`). */
+export function defaultShareImageUrl(origin: string): string {
+  const picture = resolveImage(null, origin);
+  return picture?.image.url ?? `${origin}${logoPath(512)}`;
+}
+
 /** Description, canonical, Open Graph and Twitter tags for one page. The title tag itself stays the route's job. */
 export function pageHeadTags(input: PageHeadInput): MetaTag[] {
   const title = clampAtWord(input.title, TITLE_MAX);
