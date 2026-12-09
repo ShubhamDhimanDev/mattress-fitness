@@ -16,9 +16,7 @@ import {
 import {HeroSection} from '~/components/home/HeroSection';
 import {OfferCards} from '~/components/home/OfferCards';
 import {SaleOffers} from '~/components/home/SaleOffers';
-import {LeadForm} from '~/components/home/LeadForm';
 import {PartnerBanner} from '~/components/home/PartnerBanner';
-import {PromoBanner} from '~/components/home/PromoBanner';
 import {VisitSection} from '~/components/home/VisitSection';
 import type {SignupFormProps} from '~/components/signup/SignupForm';
 import {SITE_NAME, SLEEP_QUIZ_LINK} from '~/lib/navigation';
@@ -84,8 +82,7 @@ export function HomeSections({home, signup = null}: HomeSectionsProps) {
   return (
     <div className="flex flex-col gap-11 pt-4 md:gap-22 md:pt-6">
       {titleId === null ? <h1 className="sr-only">{SITE_NAME}</h1> : null}
-      {/* The sale banner sits above the hero. */}
-      <PromoBanner />
+      {/* The Black Friday banner (PromoBanner) is removed at the owner's request (2026-12-09). */}
       <PartnerBanner />
       {groups.map((group, position) => {
         const view = (
@@ -109,11 +106,8 @@ export function HomeSections({home, signup = null}: HomeSectionsProps) {
           <Fragment key={groupId(group)}>{view}</Fragment>
         );
       })}
-      {/* Plan your visit and Visit our store share one row on desktop, at equal height. */}
-      <div className="grid gap-11 lg:grid-cols-2 lg:gap-6">
-        <LeadForm />
-        <VisitSection />
-      </div>
+      {/* The "Plan your visit" form (LeadForm) is hidden at the owner's request (2026-12-09); render <LeadForm /> here to bring it back. */}
+      <VisitSection />
       <AboutStore />
     </div>
   );
