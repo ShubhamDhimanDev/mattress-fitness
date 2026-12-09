@@ -20,9 +20,9 @@ export function VisitSection() {
   return (
     <section
       aria-labelledby={HEADING_ID}
-      className="flex flex-col gap-8 rounded-hero bg-paper px-4 py-11 md:px-10 md:py-14"
+      className="flex flex-col gap-8 rounded-hero bg-paper px-4 py-11 md:px-10 md:py-14 lg:flex-row lg:items-stretch lg:gap-12"
     >
-      <div className="flex min-w-0 flex-col items-start gap-5">
+      <div className="flex min-w-0 flex-col items-start justify-center gap-5 lg:w-2/5 lg:shrink-0">
         <h2
           id={HEADING_ID}
           className="type-display text-3xl text-balance md:text-heading"
@@ -57,7 +57,7 @@ export function VisitSection() {
         title={`Map showing the store at ${address}`}
         loading="lazy"
         referrerPolicy="no-referrer"
-        className="aspect-4/3 w-full flex-1 rounded-hero border-0 bg-surface md:min-h-72"
+        className="aspect-4/3 w-full flex-1 rounded-hero border-0 bg-surface md:min-h-72 lg:aspect-auto lg:min-h-96"
       />
     </section>
   );
