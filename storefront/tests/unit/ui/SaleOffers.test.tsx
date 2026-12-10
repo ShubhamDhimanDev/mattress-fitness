@@ -21,24 +21,11 @@ function renderOffers() {
 }
 
 describe('SaleOffers: the offer text is markup, not part of a picture', () => {
-  it('has one labelled section with the three photo offers as headings with real text', () => {
+  it('has one labelled section with the free-base banner as text', () => {
     renderOffers();
     expect(
       screen.getByRole('region', {name: 'Brand offers'}),
     ).toBeInTheDocument();
-    const headings = screen
-      .getAllByRole('heading', {level: 3})
-      .map((heading) => heading.textContent?.replace(/\s+/g, ' ').trim());
-    expect(headings).toContain('Save up to $1000');
-    expect(headings).toContain('Save up to $500');
-    expect(screen.getAllByText('Plus, $300 free gift!')).toHaveLength(3);
-    expect(screen.getAllByText(/on adjustable sets/i)).toHaveLength(3);
-  });
-
-  it('shows the gold percentage tiles and the free-base banner as text', () => {
-    renderOffers();
-    expect(screen.getAllByText('70%')).toHaveLength(2);
-    expect(screen.getByText('60%')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', {level: 3, name: 'Free adjustable base'}),
     ).toBeInTheDocument();
@@ -46,6 +33,14 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
       screen.getByText('on Aireloom, Kingsdown and Molecule mattresses'),
     ).toBeInTheDocument();
     expect(screen.getByText('*T&C apply.')).toBeInTheDocument();
+  });
+
+  it('no longer shows the percentage tiles or the adjustable-set cards (DEC-158)', () => {
+    renderOffers();
+    const text =
+      screen.getByRole('region', {name: 'Brand offers'}).textContent ?? '';
+    expect(text).not.toMatch(/70%|60%/);
+    expect(text).not.toMatch(/adjustable sets|free gift/i);
   });
 
   it('puts a live "up to --% off" stamp on the Casper and Helix banners, and no dollar amount', () => {
@@ -64,8 +59,7 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
     // The stamps are text: the owner's figures (Casper 35%, Helix 30%).
     expect(screen.getByText('35%')).toBeInTheDocument();
     expect(screen.getByText('30%')).toBeInTheDocument();
-    // Only the owner's offers carry a dollar amount: three headings, three gifts.
-    expect((text.match(/\$\d/g) ?? []).length).toBe(6);
+    expect(text).not.toMatch(/\$\d/);
   });
 
   it('keeps the moving ticker out of the accessibility tree, as it repeats the offers written out below', () => {
@@ -73,7 +67,7 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
     const ticker = screen
       .getByRole('region', {name: 'Brand offers'})
       .querySelector('[aria-hidden="true"].overflow-hidden');
-    expect(ticker?.textContent).toMatch(/Beautyrest: up to 70% off/);
+    expect(ticker?.textContent).toMatch(/Casper: up to 35% off/);
   });
 
   it('sends the free-base banner to Aireloom, Kingsdown and Molecule, and to no other brand', () => {
@@ -104,16 +98,11 @@ describe('SaleOffers: links and pictures', () => {
     const hrefs = within(section)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
-    expect(hrefs.length).toBeGreaterThanOrEqual(11);
+    expect(hrefs.length).toBeGreaterThanOrEqual(5);
     const allowed = [
-      'stearns-and-foster',
       'aireloom',
       'kingsdown',
       'molecule',
-      'beautyrest',
-      'tempur-pedic',
-      'serta',
-      'sealy',
       'casper',
       'helix',
     ].map((handle) => `/brands/${handle}`);
@@ -149,7 +138,7 @@ describe('SaleOffers: links and pictures', () => {
   it('describes the pictures that carry meaning and leaves decorative ones empty', () => {
     renderOffers();
     expect(
-      screen.getByRole('img', {name: /split adjustable bed/}),
+      screen.getByRole('img', {name: /adjustable base remote/}),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('img').length).toBeGreaterThanOrEqual(3);
   });
