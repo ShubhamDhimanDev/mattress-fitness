@@ -1,5 +1,4 @@
 import {Fragment, lazy, Suspense, type ComponentType} from 'react';
-import {AboutStore} from '~/components/home/AboutStore';
 import {AssuranceBlock} from '~/components/home/AssuranceBlock';
 import {BannerSection} from '~/components/home/BannerSection';
 import {
@@ -107,7 +106,7 @@ export function HomeSections({home, signup = null}: HomeSectionsProps) {
       })}
       {/* The "Plan your visit" form (LeadForm) is hidden at the owner's request (2026-12-09); render <LeadForm /> here to bring it back. */}
       {/* The "Visit our store" section with the map (VisitSection) is hidden at the owner's request (2026-12-10); render <VisitSection /> here to bring it back. */}
-      <AboutStore />
+      {/* The "About ... in Cypress, TX" text block (AboutStore) is hidden at the owner's request (2026-12-10); render <AboutStore /> here to bring it back. */}
     </div>
   );
 }
