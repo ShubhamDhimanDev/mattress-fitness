@@ -1,0 +1,109 @@
+{
+ "aireloom-tight-top-extra-firm": {
+  "Twin": 1999,
+  "Twin XL": 2999,
+  "Full": 2999,
+  "Queen": 3099,
+  "King": 4099,
+  "California King": 4099
+ },
+ "aireloom-tight-top-luxury-firm-mattress": {
+  "Twin": 1999,
+  "Twin XL": 2999,
+  "Full": 2999,
+  "Queen": 3099,
+  "King": 3999,
+  "California King": 3999
+ },
+ "aireloom-euro-top-plush": {
+  "Twin": 3199,
+  "Twin XL": 3699,
+  "Full": 3949,
+  "Queen": 4299,
+  "King": 4999,
+  "California King": 4999
+ },
+ "aireloom-streamline-firm": {
+  "Twin": 4199,
+  "Twin XL": 4549,
+  "Full": 4549,
+  "Queen": 4649,
+  "King": 5799,
+  "California King": 5799
+ },
+ "aireloom-streamline-plush-mattress": {
+  "Twin": 4199,
+  "Twin XL": 4499,
+  "Full": 4499,
+  "Queen": 4599,
+  "King": 5799,
+  "California King": 5799
+ },
+ "aireloom-streamline-extra-firm-mattress": {
+  "Twin": 2799,
+  "Twin XL": 3299,
+  "Full": 3549,
+  "Queen": 3699,
+  "King": 4599,
+  "California King": 4599
+ },
+ "aireloom-streamline-luxury-firm-mattress": {
+  "Twin": 4799,
+  "Twin XL": 5099,
+  "Full": 5099,
+  "Queen": 5499,
+  "King": 6699,
+  "California King": 6699
+ },
+ "aireloom-streamline-m1-plush-mattress": {
+  "Twin": 4499,
+  "Twin XL": 4899,
+  "Full": 4899,
+  "Queen": 5099,
+  "King": 6299,
+  "California King": 6299
+ },
+ "aireloom-luxetop-m1-firm-mattress": {
+  "Twin": 4999,
+  "Twin XL": 5199,
+  "Full": 5199,
+  "Queen": 5799,
+  "King": 7699,
+  "California King": 7699
+ },
+ "aireloom-luxetop-m1-luxury-firm": {
+  "Twin": 4499,
+  "Twin XL": 4799,
+  "Full": 4799,
+  "Queen": 4999,
+  "King": 6299,
+  "California King": 6299
+ },
+ "aireloom-luxetop-m2-plush": {
+  "Twin": 4499,
+  "Twin XL": 4799,
+  "Full": 4799,
+  "Queen": 4999,
+  "King": 6299,
+  "California King": 6299
+ },
+ "aireloom-luxetop-m2-firm": {
+  "Twin XL": 5599,
+  "Full": 6099,
+  "Queen": 6099,
+  "King": 6999,
+  "California King": 6999
+ },
+ "aireloom-luxetop-m2-luxury-firm": {
+  "Twin XL": 6999,
+  "Full": 6999,
+  "Queen": 7599,
+  "King": 8999,
+  "California King": 8999
+ },
+ "aireloom-luxetop-m2-plush-plus-mattress": {
+  "Queen": 7599,
+  "King": 8999,
+  "California King": 8999
+ }
+}

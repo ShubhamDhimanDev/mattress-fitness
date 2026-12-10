@@ -787,3 +787,11 @@ Agent-reported by `qa-engineer`; not re-run by the orchestrator. **Build under t
 **Not run:** consent-remount.spec (the banner link change may affect it; it has no 'Privacy policy' reference); a11y-audit in full (only the 8 content-related routes ran; the audit cannot run on the development store, V-E233); shell.spec, home.spec and a11y-audit on the development store; WebKit and Firefox; a production preview of signup and content pages; the "Terms" and the "fallback page" legal branches; a content page with text, a blog article, the FAQ markup, the contents list, the print view and the canonical tag (no store here has a page with text or an article; all skip with a reason, the unit tests are the proof); Lighthouse; Vitest (not re-run).
 
 **Cleanup:** every server was started and stopped by Playwright (ports 6200, 6500, 6600, 6700 and 6800; never 3400); checked at the end: no listener on 3100, 3400, 6xxx or 4xxx, no `chrome-headless-shell` process, Playwright MCP not used. The scratch spec `zz-debug.spec.ts` was deleted. `storefront/.env.signupqa` is git-ignored (placeholder values only).
+
+## Home brand offers trimmed (DEC-158), 2026-12-10
+
+| What | Command | Result |
+|---|---|---|
+| Offers and home section unit tests | `npx vitest run SaleOffers HomeSections home` | 3 files, 127 tests passed. One older assertion in `SaleOffers.test.tsx` looked for alt text the component no longer had and failed on the first run; it now matches the current alt text |
+| Types | `npm run typecheck` | passed |
+| Lint, changed files | `npx eslint app/components/home/SaleOffers.tsx tests/unit/ui/SaleOffers.test.tsx` | passed |
