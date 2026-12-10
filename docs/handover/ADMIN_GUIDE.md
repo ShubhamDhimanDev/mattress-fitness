@@ -448,7 +448,7 @@ Your store's address, opening hours and phone number are ordinary content that y
 | --- | --- | --- |
 | Address, opening hours and a "visit us" text | The **Contact** page: **Online Store > Pages** (see 6.7) `(verify on the dev store)` | Plain page text. Hours are written by you as text; the website does not work out "open now" |
 | Business contact information shown by Shopify (emails, checkout) | **Settings > Policies** `(verify on the dev store)` | This is Shopify's own setting; the website does not read it |
-| Phone number, address and map shown in the header, footer, mobile menu and the home page's "Visit our store" section | Not editable in admin: they are fixed in the code (`storefront/app/lib/business.ts`). Ask the developer to change them | Always shown |
+| Phone number and address shown in the header, footer and mobile menu (the home page's "Visit our store" section with the map is hidden, DEC-159) | Not editable in admin: they are fixed in the code (`storefront/app/lib/business.ts`). Ask the developer to change them | Always shown |
 
 **Store pickup.** "Store pickup" stays one of the delivery choices a shopper makes before checkout, and it means pickup at your one store. The website shows no per-size "ready for pickup" stock. Shopify's own pickup settings (the pickup location and the "ready for pickup" email) are set up as described in [SHOPIFY_STORE_SETUP](SHOPIFY_STORE_SETUP.md). `(verify on the dev store)`
 

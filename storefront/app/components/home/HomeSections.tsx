@@ -17,7 +17,6 @@ import {HeroSection} from '~/components/home/HeroSection';
 import {OfferCards} from '~/components/home/OfferCards';
 import {SaleOffers} from '~/components/home/SaleOffers';
 import {PartnerBanner} from '~/components/home/PartnerBanner';
-import {VisitSection} from '~/components/home/VisitSection';
 import type {SignupFormProps} from '~/components/signup/SignupForm';
 import {SITE_NAME, SLEEP_QUIZ_LINK} from '~/lib/navigation';
 import type {SignupPublicConfig} from '~/lib/signup/shared';
@@ -107,7 +106,7 @@ export function HomeSections({home, signup = null}: HomeSectionsProps) {
         );
       })}
       {/* The "Plan your visit" form (LeadForm) is hidden at the owner's request (2026-12-09); render <LeadForm /> here to bring it back. */}
-      <VisitSection />
+      {/* The "Visit our store" section with the map (VisitSection) is hidden at the owner's request (2026-12-10); render <VisitSection /> here to bring it back. */}
       <AboutStore />
     </div>
   );
