@@ -1,5 +1,7 @@
 # Project status
 
+**"Visit our store" section hidden, 2026-12-10 (DEC-159; branch `dev`).** The home page no longer shows the section with the map; the footer keeps the address and phone. The component is kept so it can be restored.
+
 **Home brand offers trimmed, 2026-12-10 (DEC-158; branch `dev`).** The percentage tiles and the "adjustable sets" photo cards are removed from the home page and its ticker; the free-base, Casper and Helix banners stay. Type check, lint on the changed files and the related unit tests pass; not checked in a browser.
 
 **Technical SEO fixes, 2026-11-23 (DEC-156; branch `dev`, uncommitted).** Done from the client's SEO audit PDF: robots.txt cleaned (no Crawl-delay groups, `AdsBot-Google`), clean `/brands/<slug>` links with mattresses-first as the brand page's server default, shared head tags (description, canonical, Open Graph, Twitter card) on home, collection, brand, brand index, product and quiz pages, alt text on product cards, hero and offer photos, Search Console verification tag, favicon link, home "About" text block. Typecheck and lint pass; the SEO, brand, title and offer unit tests pass; not seen in a browser, e2e not run. Three unit tests fail that were already failing before this work (two motion-safe checks on `SaleOffers.tsx` and the `SaleOffers` picture-name test that looks for "split adjustable bed"). **Needs the client:** the 1200 x 630 `og-image.jpg`; the host decision (Q-003) for the http/www redirects and compression/cache headers.
