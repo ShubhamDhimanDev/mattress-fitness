@@ -1,5 +1,7 @@
 # Project status
 
+**"About" text block hidden, 2026-12-10 (DEC-160; branch `dev`).** The home page no longer shows "About Mattress Fitness in Cypress, TX". It was part of the SEO audit fixes (DEC-156). The component is kept so it can be restored.
+
 **"Visit our store" section hidden, 2026-12-10 (DEC-159; branch `dev`).** The home page no longer shows the section with the map; the footer keeps the address and phone. The component is kept so it can be restored.
 
 **Home brand offers trimmed, 2026-12-10 (DEC-158; branch `dev`).** The percentage tiles and the "adjustable sets" photo cards are removed from the home page and its ticker; the free-base, Casper and Helix banners stay. Type check, lint on the changed files and the related unit tests pass; not checked in a browser.
