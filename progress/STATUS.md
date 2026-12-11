@@ -1,5 +1,11 @@
 # Project status
 
+**Helix offer now "flat 25% off", 2026-12-11 (DEC-164; branch `dev`).** Home page stamp and ticker only; Shopify discounts unchanged.
+
+**Bedroom photo back beside the home search section, 2026-12-11 (DEC-163; branch `dev`).** The holiday sale banner stays on top.
+
+**Casper offer now "up to 20% off", 2026-12-11 (DEC-162; branch `dev`).** Home page stamp and ticker only; Shopify discounts unchanged.
+
 **"About" text block hidden, 2026-12-10 (DEC-160; branch `dev`).** The home page no longer shows "About Mattress Fitness in Cypress, TX". It was part of the SEO audit fixes (DEC-156). The component is kept so it can be restored.
 
 **"Visit our store" section hidden, 2026-12-10 (DEC-159; branch `dev`).** The home page no longer shows the section with the map; the footer keeps the address and phone. The component is kept so it can be restored.
