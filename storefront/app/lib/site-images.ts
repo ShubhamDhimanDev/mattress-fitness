@@ -35,6 +35,8 @@ function siteImage(
 }
 
 export const SITE_IMAGES = {
+  /** IMG-01 beside the home finder (5:6 portrait): made bed with a red throw. */
+  homeHero: siteImage('hero-bedroom', 640, 804, 804, 965),
   /** Holiday sale hero, desktop and mobile artwork with its words in the picture, supplied by the owner (2026-12-11). */
   holidaySaleWide: siteImage('holiday-sale-wide', 1024, 1600, 1600, 707),
   holidaySaleTall: siteImage('holiday-sale-tall', 640, 1086, 1086, 1306),

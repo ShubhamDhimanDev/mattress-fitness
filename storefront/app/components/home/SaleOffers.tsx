@@ -17,10 +17,10 @@ import {SITE_IMAGES, type SiteImage as SiteImageData} from '~/lib/site-images';
 // `motion-safe:`, and the scroll reveal under a no-preference media query (tailwind.css), so reduced-motion visitors get a
 // still page with the same content.
 
-// The owner's figures (2026-11-06): Casper up to 35%, Helix up to 30%. Like every amount here they are not checked against
-// Shopify; each must exist as a real discount in Shopify admin before the page goes live.
-const CASPER_PERCENT = 35;
-const HELIX_PERCENT = 30;
+// The owner's figures (2026-12-11): Casper up to 20%, Helix a flat 25%. Like every amount here they are not checked
+// against Shopify; each must exist as a real discount in Shopify admin before the page goes live.
+const CASPER_PERCENT = 20;
+const HELIX_PERCENT = 25;
 
 type BrandLink = {readonly brand: string; readonly handle: string};
 
@@ -39,6 +39,8 @@ type Banner = {
   readonly side: 'left' | 'right';
   /** A "--% off" stamp on the photograph, when the banner carries a percentage offer. */
   readonly percent?: number;
+  /** The percentage is the same on everything, so it is not worded "up to". */
+  readonly flat?: boolean;
 };
 
 // Black Friday gift (owner request 2026-11-06): a free adjustable base with these three brands only. The base is the Twin
@@ -75,6 +77,7 @@ const HALF_BANNERS: readonly Banner[] = [
     alt: 'A hybrid mattress on a wooden bed frame in a calm bedroom',
     side: 'left',
     percent: HELIX_PERCENT,
+    flat: true,
   },
 ];
 
@@ -87,7 +90,9 @@ function DealTicker() {
   const deals = [
     ...HALF_BANNERS.flatMap((banner) =>
       banner.percent && banner.links[0]
-        ? [`${banner.links[0].brand}: up to ${banner.percent}% off`]
+        ? [
+            `${banner.links[0].brand}: ${banner.flat ? 'flat' : 'up to'} ${banner.percent}% off`,
+          ]
         : [],
     ),
     'Free adjustable base on Aireloom, Kingsdown and Molecule',
@@ -119,7 +124,7 @@ function DealTicker() {
 }
 
 /** The round "--% off" stamp pinned to a banner photograph. */
-function PercentStamp({percent}: {percent: number}) {
+function PercentStamp({percent, flat}: {percent: number; flat?: boolean}) {
   return (
     <p
       className={cn(
@@ -132,7 +137,7 @@ function PercentStamp({percent}: {percent: number}) {
         className="absolute inset-0 rounded-full motion-safe:animate-pulse-ring"
       />
       <span className="text-xs leading-none font-extrabold uppercase">
-        Up to
+        {flat ? 'Flat' : 'Up to'}
       </span>
       <span className="type-display text-4xl leading-none md:text-5xl">
         {percent}%
@@ -182,7 +187,9 @@ function PhotoBanner({banner, half}: {banner: Banner; half?: boolean}) {
               : 'md:bg-gradient-to-l md:from-paper/90 md:via-paper/40 md:to-transparent'),
         )}
       />
-      {banner.percent ? <PercentStamp percent={banner.percent} /> : null}
+      {banner.percent ? (
+        <PercentStamp percent={banner.percent} flat={banner.flat} />
+      ) : null}
       <div
         className={cn(
           'relative flex flex-col gap-2 p-6',

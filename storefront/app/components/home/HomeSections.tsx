@@ -174,6 +174,7 @@ function SectionView({
               id={section.id}
               heading={section.heading}
               body={section.body}
+              image={section.image}
               link={section.link}
               linkLabel={section.linkLabel}
               finder={home.finder}
@@ -244,6 +245,7 @@ function SectionView({
           id={section.id}
           heading={PLACEHOLDER_HERO.heading}
           body={PLACEHOLDER_HERO.body}
+          image={null}
           link={{href: SLEEP_QUIZ_LINK.to, external: false}}
           linkLabel={PLACEHOLDER_HERO.linkLabel}
           finder={home.finder}
