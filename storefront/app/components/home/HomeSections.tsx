@@ -13,6 +13,7 @@ import {
   SetupCards,
 } from '~/components/home/ContentBlocks';
 import {HeroSection} from '~/components/home/HeroSection';
+import {HolidayHero} from '~/components/home/HolidayHero';
 import {OfferCards} from '~/components/home/OfferCards';
 import {SaleOffers} from '~/components/home/SaleOffers';
 import {PartnerBanner} from '~/components/home/PartnerBanner';
@@ -81,6 +82,7 @@ export function HomeSections({home, signup = null}: HomeSectionsProps) {
     <div className="flex flex-col gap-11 pt-4 md:gap-22 md:pt-6">
       {titleId === null ? <h1 className="sr-only">{SITE_NAME}</h1> : null}
       {/* The Black Friday banner (PromoBanner) is removed at the owner's request (2026-12-09). */}
+      <HolidayHero />
       <PartnerBanner />
       {groups.map((group, position) => {
         const view = (
@@ -172,7 +174,6 @@ function SectionView({
               id={section.id}
               heading={section.heading}
               body={section.body}
-              image={section.image}
               link={section.link}
               linkLabel={section.linkLabel}
               finder={home.finder}
@@ -243,7 +244,6 @@ function SectionView({
           id={section.id}
           heading={PLACEHOLDER_HERO.heading}
           body={PLACEHOLDER_HERO.body}
-          image={null}
           link={{href: SLEEP_QUIZ_LINK.to, external: false}}
           linkLabel={PLACEHOLDER_HERO.linkLabel}
           finder={home.finder}
