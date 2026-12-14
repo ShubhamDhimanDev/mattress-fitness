@@ -17,10 +17,10 @@ import {SITE_IMAGES, type SiteImage as SiteImageData} from '~/lib/site-images';
 // `motion-safe:`, and the scroll reveal under a no-preference media query (tailwind.css), so reduced-motion visitors get a
 // still page with the same content.
 
-// The owner's figures (2026-12-11): Casper up to 20%, Helix a flat 25%. Like every amount here they are not checked
-// against Shopify; each must exist as a real discount in Shopify admin before the page goes live.
+// The owner's figures: Casper up to 20% (2026-12-11), Helix a flat 20% (2026-12-14). Like every amount here they are not
+// checked against Shopify; each must exist as a real discount in Shopify admin before the page goes live.
 const CASPER_PERCENT = 20;
-const HELIX_PERCENT = 25;
+const HELIX_PERCENT = 20;
 
 type BrandLink = {readonly brand: string; readonly handle: string};
 

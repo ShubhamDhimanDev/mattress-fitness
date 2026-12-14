@@ -1,5 +1,7 @@
 # Project status
 
+**Helix offer now "flat 20% off", 2026-12-14 (DEC-165; branch `dev`).** Home page stamp and ticker only; Shopify discounts unchanged.
+
 **Helix offer now "flat 25% off", 2026-12-11 (DEC-164; branch `dev`).** Home page stamp and ticker only; Shopify discounts unchanged.
 
 **Bedroom photo back beside the home search section, 2026-12-11 (DEC-163; branch `dev`).** The holiday sale banner stays on top.
