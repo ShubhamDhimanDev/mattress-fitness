@@ -32,11 +32,8 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
         name: 'Buy King Mattress at the price of Queen',
       }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Get King at the price of Queen on Aireloom and Molecule mattresses',
-      ),
-    ).toBeInTheDocument();
+    // The banner has no subtitle (DEC-175): nothing between the heading and its buttons.
+    expect(screen.queryByText(/Get King at the price of Queen/)).toBeNull();
     // The free adjustable base ended with this promotion.
     expect(screen.queryByText(/free adjustable base/i)).toBeNull();
     // California King is no longer advertised (owner request 2026-12-16, DEC-173).
