@@ -34,7 +34,7 @@ function schemaPhone(href: string): string {
 const LOGO_WIDTH = 512;
 const LOGO_HEIGHT = 66;
 
-const STORE_DESCRIPTION = `${BRAND_NAME} is a mattress store at ${BUSINESS_ADDRESS.street} in Cypress, Texas. We carry Serta, Sealy, Tempur-Pedic, Beautyrest, Stearns and Foster, Casper, Helix, Puffy, Brooklyn Bedding, Molecule, Aireloom, Kingsdown and Skechers mattresses powered by Serta, along with adjustable bases, box springs, bedding and furniture.`;
+const STORE_DESCRIPTION = `${BRAND_NAME} is a mattress store at ${BUSINESS_ADDRESS.street} in Cypress, Texas. We carry Serta, Sealy, Tempur-Pedic, Beautyrest, Stearns and Foster, Casper, Helix, Puffy, Brooklyn Bedding, Molecule, Aireloom and Skechers mattresses powered by Serta, along with adjustable bases, box springs, bedding and furniture.`;
 
 /** The home page's Organization + WebSite + FurnitureStore graph, or null without a site origin. */
 export function buildHomeJsonLd(origin: string | null): JsonLd | null {

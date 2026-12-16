@@ -21,17 +21,21 @@ function renderOffers() {
 }
 
 describe('SaleOffers: the offer text is markup, not part of a picture', () => {
-  it('has one labelled section with the free-base banner as text', () => {
+  it('has one labelled section with the King-for-Queen banner as text', () => {
     renderOffers();
     expect(
       screen.getByRole('region', {name: 'Brand offers'}),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', {level: 3, name: 'Free adjustable base'}),
+      screen.getByRole('heading', {level: 3, name: 'King for the Queen price'}),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('on Aireloom, Kingsdown and Molecule mattresses'),
+      screen.getByText(
+        'King and California King on Aireloom and Molecule mattresses, through January 10',
+      ),
     ).toBeInTheDocument();
+    // The free adjustable base ended with this promotion.
+    expect(screen.queryByText(/free adjustable base/i)).toBeNull();
     expect(screen.getByText('*T&C apply.')).toBeInTheDocument();
   });
 
@@ -70,19 +74,15 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
     expect(ticker?.textContent).toMatch(/Casper: up to 35% off/);
   });
 
-  it('sends the free-base banner to Aireloom, Kingsdown and Molecule, and to no other brand', () => {
+  it('sends the King-for-Queen banner to Aireloom and Molecule, and to no other brand', () => {
     renderOffers();
     const banner = screen
-      .getByRole('heading', {level: 3, name: 'Free adjustable base'})
+      .getByRole('heading', {level: 3, name: 'King for the Queen price'})
       .closest('div')?.parentElement;
     const hrefs = within(banner as HTMLElement)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
-    expect(hrefs).toEqual([
-      '/brands/aireloom',
-      '/brands/kingsdown',
-      '/brands/molecule',
-    ]);
+    expect(hrefs).toEqual(['/brands/aireloom', '/brands/molecule']);
   });
 
   it('does not offer a brand the store does not carry', () => {
@@ -98,14 +98,10 @@ describe('SaleOffers: links and pictures', () => {
     const hrefs = within(section)
       .getAllByRole('link')
       .map((link) => link.getAttribute('href'));
-    expect(hrefs.length).toBeGreaterThanOrEqual(5);
-    const allowed = [
-      'aireloom',
-      'kingsdown',
-      'molecule',
-      'casper',
-      'helix',
-    ].map((handle) => `/brands/${handle}`);
+    expect(hrefs.length).toBeGreaterThanOrEqual(4);
+    const allowed = ['aireloom', 'molecule', 'casper', 'helix'].map(
+      (handle) => `/brands/${handle}`,
+    );
     for (const href of hrefs) expect(allowed).toContain(href);
   });
 
@@ -138,7 +134,7 @@ describe('SaleOffers: links and pictures', () => {
   it('describes the pictures that carry meaning and leaves decorative ones empty', () => {
     renderOffers();
     expect(
-      screen.getByRole('img', {name: /adjustable base remote/}),
+      screen.getByRole('img', {name: /white pillows/}),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('img').length).toBeGreaterThanOrEqual(3);
   });

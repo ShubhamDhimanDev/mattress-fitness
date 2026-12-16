@@ -23,9 +23,8 @@ export function AboutStore() {
           {SITE_NAME} is a mattress store at {BUSINESS_ADDRESS.lines[0]} in
           Cypress, Texas. We carry Serta, Sealy, Tempur-Pedic, Beautyrest,
           Stearns &amp; Foster, Casper, Helix, Puffy, Brooklyn Bedding,
-          Molecule, Aireloom, Kingsdown and Skechers mattresses powered by
-          Serta, along with adjustable bases, box springs, bedding and
-          furniture.
+          Molecule, Aireloom and Skechers mattresses powered by Serta, along
+          with adjustable bases, box springs, bedding and furniture.
         </p>
         <p>
           Not sure where to start? Browse by size, feel and type, or take our

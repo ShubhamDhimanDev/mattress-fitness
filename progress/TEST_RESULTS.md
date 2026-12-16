@@ -805,3 +805,30 @@ Agent-reported by `qa-engineer`; not re-run by the orchestrator. **Build under t
 | SEO unit tests | `npx vitest run tests/unit/seo` | 7 files, 103 tests passed |
 | Types | `npm run typecheck` | passed |
 | Lint, changed app and test files | `npx eslint` | no findings |
+
+## King-for-Queen promotion and Kingsdown removal (DEC-167), 2026-12-16
+
+| What | Command | Result |
+|---|---|---|
+| Store write | `scripts/catalog/promo-2026-12/apply.mjs prices` and `kingsdown`, dry run, `--live`, dry run again | 118 variants and 94 products written, 0 problems; second dry runs: 0 to change. `--restore` not run |
+| Live site | `curl` of product pages on mattressfitness.com | Molecule Core King and Cal King $999 (was $1,199); Aireloom Streamline Firm King $4,649 (was $5,799); `/collections/kingsdown` 404. `/brands/kingsdown` still answers 200 (code not deployed) |
+| Local server (port 6420) | `curl` | no Kingsdown link on `/`, `/brands`, `/collections`; `/brands/kingsdown` 404; promo line on `/` |
+| Unit tests | `npx vitest run` | 6,627 passed, 4 failed (`motionSafeApp` 2, `SaleOffers` 2 with old 35% and 30% figures); the same 4 fail without this change |
+| Types, lint of changed files | `npm run typecheck`, `npx eslint` | passed |
+
+## Promotion changes (DEC-168), 2026-12-16
+
+| What | Command | Result |
+|---|---|---|
+| Store write | `apply.mjs prices --live`, `apply.mjs freebase --live`, dry runs again | 56 variants and 2 discounts, 0 problems; second dry runs: 0 to change; restore dry run covers 118 of 118 |
+| Live site | `curl` | Aireloom Streamline Firm King 9" set $5,021 (regular $6,407); home page still says "Free adjustable base" (code not deployed) |
+| Local home page | `curl`, port 6420 | King-for-Queen banner present, no free base text, no Kingsdown link |
+| Unit tests | `npx vitest run` | 4 failures, the same as before the change (`motionSafeApp` 2, old 35% and 30% figures in `SaleOffers` 2) |
+| Types, lint of changed files | `npm run typecheck`, `npx eslint` | passed |
+
+## Google tags (DEC-169), 2026-12-16
+
+| What | Command | Result |
+|---|---|---|
+| Live home page in a browser | Playwright, one visit | `gtm.js?id=GTM-PQXJ6C4K` 200, one GA4 `page_view` to `G-T5GQ45ZECH`; inline script from the container blocked by CSP (Clarity tag) |
+| SEO and analytics unit tests | `npx vitest run tests/unit/seo tests/unit/analytics` | 32 files, 497 tests passed |

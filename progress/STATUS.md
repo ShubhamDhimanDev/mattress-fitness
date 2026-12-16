@@ -1,5 +1,11 @@
 # Project status
 
+**Google tags, 2026-12-16 (DEC-169; branch `dev`).** New Search Console token needs a deploy. Tag Manager is already live; its Clarity tag is blocked by the Content Security Policy.
+
+**Promotion updated, 2026-12-16 (DEC-168; branch `dev`).** King sets are at the Queen set price; the free adjustable base discounts are off. **The live home page still advertises the free base until the code is deployed.** After 2027-01-10 restore prices with the manifest named in DEC-168.
+
+**Client promotion and Kingsdown removal, 2026-12-16 (DEC-167; branch `dev`).** King-for-Queen prices on Aireloom and Molecule are live in Shopify and **must be restored by hand after 2027-01-10** (command in DEC-167). Kingsdown products are archived; hiding the brand page and the banner text need a deploy.
+
 **Puffy SEO titles and descriptions, 2026-12-16 (DEC-166; branch `dev`).** Written to the five Puffy mattresses and the `puffy` collection in the store in `.env.demo` and read back. A small code change stops product and collection titles typed in Shopify being cut at 60 characters; it needs a deploy to show on a hosted site. Keywords are not applied.
 
 **Helix offer now "flat 20% off", 2026-12-14 (DEC-165; branch `dev`).** Home page stamp and ticker only; Shopify discounts unchanged.
