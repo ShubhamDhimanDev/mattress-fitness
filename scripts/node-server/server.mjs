@@ -14,7 +14,9 @@ import { createNodeServer, errorName } from './adapter.mjs';
 import { createCacheStorage } from './cache.mjs';
 import { readClientIpHeaderWarning, readSettings, readStorefrontProblems } from './config.mjs';
 
-const storefrontDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../storefront');
+const storefrontDir = process.env.STOREFRONT_DIR
+  ? path.resolve(process.env.STOREFRONT_DIR)
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../storefront');
 
 /** One JSON line per event on stderr/stdout via console.warn/error, the same shape and streams the storefront logs on. */
 function log(level, event, fields = {}) {
