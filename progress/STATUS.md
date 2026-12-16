@@ -1,5 +1,11 @@
 # Project status
 
+**King-for-Queen banner changed, 2026-12-16 (DEC-170; branch `dev`, not deployed).** New heading, unbranded mattress photo (`offer-king`), "through January 10" removed. The banner no longer shows when the offer ends; it still ends 2027-01-10.
+
+**Headless tracking check, 2026-12-16** (corrects the DEC-169 note and the earlier double-count note): Shopify's app and custom pixels run on the hosted checkout, including `GTM-PQXJ6C4K` with a `purchase` push. Open: (1) checkout is on `myshopify.com`, so GA4 and ad cookies do not carry over (a checkout subdomain fixes it); (2) GA4 `page_view` twice on storefront and checkout (pause the container's `G-` tag); (3) no Shopify analytics request from the storefront (`Missing shop.channel configuration`, undiagnosed); (4) Clarity does not record the storefront. No order was placed, so purchase tracking is not proven.
+
+**Deployed and checked on mattressfitness.com, 2026-12-16** (DEC-166 to DEC-169): Puffy titles, King-for-Queen banner and prices, Kingsdown hidden, free base gone, new verification tag. Still open: restore the promotion prices and remove the banner after 2027-01-10 (DEC-168).
+
 **Google tags, 2026-12-16 (DEC-169; branch `dev`).** New Search Console token needs a deploy. Tag Manager is already live; its Clarity tag is blocked by the Content Security Policy.
 
 **Promotion updated, 2026-12-16 (DEC-168; branch `dev`).** King sets are at the Queen set price; the free adjustable base discounts are off. **The live home page still advertises the free base until the code is deployed.** After 2027-01-10 restore prices with the manifest named in DEC-168.

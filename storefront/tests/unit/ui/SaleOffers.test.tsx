@@ -27,11 +27,14 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
       screen.getByRole('region', {name: 'Brand offers'}),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', {level: 3, name: 'King for the Queen price'}),
+      screen.getByRole('heading', {
+        level: 3,
+        name: 'Buy King Mattress at the price of Queen',
+      }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'King and California King on Aireloom and Molecule mattresses, through January 10',
+        'King and California King on Aireloom and Molecule mattresses',
       ),
     ).toBeInTheDocument();
     // The free adjustable base ended with this promotion.
@@ -77,7 +80,10 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
   it('sends the King-for-Queen banner to Aireloom and Molecule, and to no other brand', () => {
     renderOffers();
     const banner = screen
-      .getByRole('heading', {level: 3, name: 'King for the Queen price'})
+      .getByRole('heading', {
+        level: 3,
+        name: 'Buy King Mattress at the price of Queen',
+      })
       .closest('div')?.parentElement;
     const hrefs = within(banner as HTMLElement)
       .getAllByRole('link')
@@ -118,7 +124,7 @@ describe('SaleOffers: links and pictures', () => {
     const offerImages = Object.entries(SITE_IMAGES).filter(([name]) =>
       name.startsWith('offer'),
     );
-    expect(offerImages).toHaveLength(6);
+    expect(offerImages).toHaveLength(7);
     for (const [, image] of offerImages) {
       if (!('src' in image)) continue;
       const files = [
@@ -134,7 +140,7 @@ describe('SaleOffers: links and pictures', () => {
   it('describes the pictures that carry meaning and leaves decorative ones empty', () => {
     renderOffers();
     expect(
-      screen.getByRole('img', {name: /white pillows/}),
+      screen.getByRole('img', {name: /plain white pillow-top mattress/}),
     ).toBeInTheDocument();
     expect(screen.getAllByRole('img').length).toBeGreaterThanOrEqual(3);
   });

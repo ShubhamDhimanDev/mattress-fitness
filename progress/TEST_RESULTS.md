@@ -832,3 +832,23 @@ Agent-reported by `qa-engineer`; not re-run by the orchestrator. **Build under t
 |---|---|---|
 | Live home page in a browser | Playwright, one visit | `gtm.js?id=GTM-PQXJ6C4K` 200, one GA4 `page_view` to `G-T5GQ45ZECH`; inline script from the container blocked by CSP (Clarity tag) |
 | SEO and analytics unit tests | `npx vitest run tests/unit/seo tests/unit/analytics` | 32 files, 497 tests passed |
+
+## Live check after the owner's deploy, 2026-12-16
+
+| What | Command | Result |
+|---|---|---|
+| Live site (DEC-166 to DEC-169) | `curl`, one Playwright screenshot of the home banner | 6 Puffy titles in full; `/brands/kingsdown` and `/collections/kingsdown` 404, no Kingsdown link on `/`, `/brands`, `/collections`; no "free adjustable base" text; King-for-Queen banner renders; King prices as set; new verification tag present |
+
+## Headless tracking check, 2026-12-16
+
+| What | Command | Result |
+|---|---|---|
+| Live storefront to hosted checkout | Playwright: product page, add to cart, `/checkout-steps`; no details entered, no order | GA4, Google Ads and Meta fire on the storefront and checkout; two different `_ga` client ids (`.mattressfitness.com` and `.myshopify.com`); no `_gl` on the checkout URL; custom pixel loads GTM and maps `checkout_completed` to `purchase`; Google & YouTube app maps `purchase` to GA4 and Ads; purchase itself not exercised |
+
+## King-for-Queen banner (DEC-170), 2026-12-16
+
+| What | Command | Result |
+|---|---|---|
+| Unit tests | `npx vitest run SaleOffers site-images` | 28 passed, 2 failed (old assertions for 35% and 30% stamps, failing before this change) |
+| Types and lint | `npm run typecheck`, `npx eslint` on the changed files | Passed |
+| Banner in a browser | Playwright on the local dev server at 360, 800, 1024 and 1440 px (before the end date was removed) | Mattress visible and heading not clipped at all four widths |
