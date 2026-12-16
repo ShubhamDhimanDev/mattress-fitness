@@ -1,0 +1,64 @@
+name: Deploy Mattress Fitness
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: mattress-fitness-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and Deploy
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          ssh-keyscan -p "$VPS_PORT" "$VPS_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/deploy_key \
+            -p "$VPS_PORT" \
+            -o StrictHostKeyChecking=yes \
+            "$VPS_USER@$VPS_HOST" 'bash -se' <<'REMOTE'
+              set -e
+
+              APP="/home/powerhouse/web/mattressfitness.com/public_html"
+
+              export HOME=/home/powerhouse
+              export PATH=/home/powerhouse/.nvm/versions/node/v22.23.2/bin:/usr/local/bin:/usr/bin:/bin
+
+              echo "=== Updating source ==="
+              cd "$APP"
+              git pull --ff-only origin main
+
+              echo "=== Installing dependencies ==="
+              cd "$APP/storefront"
+              npm ci --include=dev
+
+              echo "=== Building storefront ==="
+              npm run build
+
+              echo "=== Restarting PM2 ==="
+              cd "$APP"
+              pm2 restart mattress-fitness-storefront
+
+              echo "=== Deployment complete ==="
+          REMOTE
