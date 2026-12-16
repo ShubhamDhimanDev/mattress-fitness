@@ -28,7 +28,8 @@ type Banner = {
   /** One button per brand: a banner may cover several brands, each going to its own page. */
   readonly links: readonly BrandLink[];
   readonly heading: string;
-  readonly text: string;
+  /** A line under the heading; left out when the heading says it all. */
+  readonly text?: string;
   readonly image: SiteImageData;
   readonly alt: string;
   /**
@@ -53,7 +54,7 @@ const WIDE_BANNER: Banner = {
     {brand: 'Molecule', handle: 'molecule'},
   ],
   heading: 'Buy King Mattress at the price of Queen',
-  text: 'Get King at the price of Queen on Aireloom and Molecule mattresses',
+  // No subtitle: the owner removed it (2026-12-16, DEC-175); the heading and the two brand buttons carry the offer.
   image: SITE_IMAGES.offerKing,
   alt: 'A plain white pillow-top mattress on an upholstered bed in a warm bedroom',
   side: 'left',
@@ -214,7 +215,9 @@ function PhotoBanner({banner, half}: {banner: Banner; half?: boolean}) {
         )}
       >
         <h3 className="type-display text-4xl md:text-5xl">{banner.heading}</h3>
-        <p className="text-lg font-bold md:text-xl">{banner.text}</p>
+        {banner.text ? (
+          <p className="text-lg font-bold md:text-xl">{banner.text}</p>
+        ) : null}
         <div className="flex flex-wrap gap-2 md:gap-3">
           {banner.links.map((link) => (
             <Button
