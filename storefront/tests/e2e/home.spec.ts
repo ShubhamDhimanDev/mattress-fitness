@@ -20,9 +20,9 @@ test.describe('REQ-HOME-001 home page', () => {
 
     await expect(page.getByRole('heading', {level: 1})).toHaveCount(1);
     // The home page has no "Shop by size" block (removed 2026-11-05); sizes are chosen in the hero finder (next test).
-    await expect(
-      page.getByRole('region', {name: 'Shop by size'}),
-    ).toHaveCount(0);
+    await expect(page.getByRole('region', {name: 'Shop by size'})).toHaveCount(
+      0,
+    );
     // The "Buy with confidence" block is absent until the client supplies its claims (REQ-CNT-001, B-15);
     // the reassurance test below covers that.
     expect(ourErrors(errors), 'console errors on the home page').toEqual([]);

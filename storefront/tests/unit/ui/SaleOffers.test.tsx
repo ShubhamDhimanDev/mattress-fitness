@@ -50,7 +50,7 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
     expect(text).not.toMatch(/adjustable sets|free gift/i);
   });
 
-  it('puts a live "up to --% off" stamp on the Casper and Helix banners, and no dollar amount', () => {
+  it('puts a live "--% off" stamp on the Casper and Helix banners, and no dollar amount', () => {
     renderOffers();
     expect(
       screen.getByRole('heading', {level: 3, name: 'Casper'}),
@@ -63,9 +63,8 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
     ).toBeInTheDocument();
     const text =
       screen.getByRole('region', {name: 'Brand offers'}).textContent ?? '';
-    // The stamps are text: the owner's figures (Casper 35%, Helix 30%).
-    expect(screen.getByText('35%')).toBeInTheDocument();
-    expect(screen.getByText('30%')).toBeInTheDocument();
+    // The stamps are text: the owner's figures (Casper up to 20%, DEC-162; Helix a flat 20%, DEC-165).
+    expect(screen.getAllByText('20%')).toHaveLength(2);
     expect(text).not.toMatch(/\$\d/);
   });
 
@@ -74,7 +73,8 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
     const ticker = screen
       .getByRole('region', {name: 'Brand offers'})
       .querySelector('[aria-hidden="true"].overflow-hidden');
-    expect(ticker?.textContent).toMatch(/Casper: up to 35% off/);
+    expect(ticker?.textContent).toMatch(/Casper: up to 20% off/);
+    expect(ticker?.textContent).toMatch(/Helix: flat 20% off/);
   });
 
   it('sends the King-for-Queen banner to Aireloom and Molecule, and to no other brand', () => {
