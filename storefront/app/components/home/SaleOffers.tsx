@@ -37,6 +37,8 @@ type Banner = {
    * the bottom.
    */
   readonly side: 'left' | 'right';
+  /** The words take the left half on a wide screen, and sit under the photograph (not over it) below that. */
+  readonly narrow?: boolean;
   /** A "--% off" stamp on the photograph, when the banner carries a percentage offer. */
   readonly percent?: number;
   /** The percentage is the same on everything, so it is not worded "up to". */
@@ -50,11 +52,13 @@ const WIDE_BANNER: Banner = {
     {brand: 'Aireloom', handle: 'aireloom'},
     {brand: 'Molecule', handle: 'molecule'},
   ],
-  heading: 'King for the Queen price',
-  text: 'King and California King on Aireloom and Molecule mattresses, through January 10',
-  image: SITE_IMAGES.homeSetup[2],
-  alt: 'Two white pillows and a red throw on a made bed in a sunny bedroom',
+  heading: 'Buy King Mattress at the price of Queen',
+  text: 'King and California King on Aireloom and Molecule mattresses',
+  image: SITE_IMAGES.offerKing,
+  alt: 'A plain white pillow-top mattress on an upholstered bed in a warm bedroom',
   side: 'left',
+  // Keeps the long heading in the left half, so the mattress stays in view.
+  narrow: true,
 };
 
 const HALF_BANNERS: readonly Banner[] = [
@@ -93,7 +97,7 @@ function DealTicker() {
           ]
         : [],
     ),
-    'King for the Queen price on Aireloom and Molecule',
+    'Buy King Mattress at the price of Queen on Aireloom and Molecule',
   ];
   const line = (
     <>
@@ -157,22 +161,31 @@ function PhotoBanner({banner, half}: {banner: Banner; half?: boolean}) {
         // grow to fit its words, so the wide banner's buttons pushed its heading out of sight.
         half
           ? 'min-h-64 md:min-h-96'
-          : 'min-h-64 md:aspect-[21/9] md:min-h-0 md:justify-center',
+          : banner.narrow
+            ? 'lg:aspect-[21/9] lg:justify-center'
+            : 'min-h-64 md:aspect-[21/9] md:min-h-0 md:justify-center',
         left ? 'on-dark text-white' : 'text-ink-900',
+        banner.narrow && 'bg-ink-900',
       )}
     >
       <SiteImage
         image={banner.image}
-        aspectRatio={half ? '4 / 3' : '21 / 9'}
+        aspectRatio={half ? '4 / 3' : banner.narrow ? '16 / 9' : '21 / 9'}
         alt={banner.alt}
         sizes={half ? '(min-width: 768px) 50vw, 100vw' : '100vw'}
-        className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-1000 group-hover:scale-105"
+        className={cn(
+          'w-full object-cover motion-safe:transition-transform motion-safe:duration-1000 group-hover:scale-105',
+          banner.narrow
+            ? 'object-right lg:absolute lg:inset-0 lg:h-full'
+            : 'absolute inset-0 h-full',
+        )}
       />
       {/* The fade sits behind the words only, so the rest of the photograph stays at full brightness. */}
       <div
         aria-hidden="true"
         className={cn(
           'absolute inset-0',
+          banner.narrow && 'hidden lg:block',
           left
             ? half
               ? 'bg-gradient-to-t from-ink-900/80 via-ink-900/20 to-transparent'
@@ -197,6 +210,7 @@ function PhotoBanner({banner, half}: {banner: Banner; half?: boolean}) {
                 'md:gap-3 md:p-12',
                 left ? 'items-start' : 'items-start md:items-end md:text-right',
               ),
+          banner.narrow && 'lg:max-w-[55%]',
         )}
       >
         <h3 className="type-display text-4xl md:text-5xl">{banner.heading}</h3>
