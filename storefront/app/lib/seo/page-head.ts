@@ -2,7 +2,8 @@
 //
 // One function builds the description, canonical link, Open Graph and Twitter card tags for a page, so a route's
 // `meta` only supplies its title, description, canonical URL and image. Pure: no framework imports. Text is cut at a
-// word boundary (titles to 60 characters, descriptions to 160) so a tag never ends mid-word.
+// word boundary (generated titles to 60 characters, descriptions to 160) so a tag never ends mid-word. A title typed in
+// Shopify admin is shown as written (owner, 2026-12-16): see `titleLimit`.
 
 import {BUSINESS_PHONE} from '~/lib/business';
 import {BRAND_NAME, DEFAULT_SHARE_IMAGE, logoPath} from '~/lib/brand';
@@ -11,7 +12,15 @@ import type {MetaTag} from '~/lib/pages/content-pages-seo';
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 160;
 
+/** Only stops a runaway value in an admin SEO title. */
+export const ADMIN_TITLE_MAX = 120;
+
 const LOCATION = 'Cypress, TX';
+
+/** The length limit for a page title: the longer one when the title was typed in Shopify admin. */
+export function titleLimit(adminTitle: string | null | undefined): number {
+  return adminTitle?.trim() ? ADMIN_TITLE_MAX : TITLE_MAX;
+}
 
 /** Cuts at a word boundary so a tag never ends mid-word. */
 export function clampAtWord(text: string, max: number): string {
@@ -52,8 +61,10 @@ export type ShareImage = {
 };
 
 export type PageHeadInput = {
-  /** The full document title (the caller has added the site name). Cut to 60 characters. */
+  /** The full document title (the caller has added the site name). Cut to `titleMax`. */
   readonly title: string;
+  /** Default `TITLE_MAX`; pass `titleLimit(seoTitle)` for a page with an admin SEO title. */
+  readonly titleMax?: number;
   readonly description: string;
   /** Absolute canonical URL; null without a configured site origin (then no canonical and no og:url). */
   readonly canonical: string | null;
@@ -108,7 +119,7 @@ export function defaultShareImageUrl(origin: string): string {
 
 /** Description, canonical, Open Graph and Twitter tags for one page. The title tag itself stays the route's job. */
 export function pageHeadTags(input: PageHeadInput): MetaTag[] {
-  const title = clampAtWord(input.title, TITLE_MAX);
+  const title = clampAtWord(input.title, input.titleMax ?? TITLE_MAX);
   const description = clampAtWord(input.description, DESCRIPTION_MAX);
   const picture = resolveImage(input.image, input.origin);
   const alt = picture?.image.alt ? clampAtWord(picture.image.alt, 300) : '';

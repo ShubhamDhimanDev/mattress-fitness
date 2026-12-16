@@ -43,19 +43,17 @@ type Banner = {
   readonly flat?: boolean;
 };
 
-// Black Friday gift (owner request 2026-11-06): a free adjustable base with these three brands only. The base is the Twin
-// baselogic Platform (serta-baselogic-platform); the Shopify discount that makes it free is created by
-// scripts/setup/free-base-offer.mjs and must be active before this goes live.
+// The client's promotion until 2027-01-10 (it replaces the free adjustable base, 2026-12-16). The prices are set in
+// Shopify by scripts/catalog/promo-2026-12/apply.mjs: remove this banner and its ticker line when they are restored.
 const WIDE_BANNER: Banner = {
   links: [
     {brand: 'Aireloom', handle: 'aireloom'},
-    {brand: 'Kingsdown', handle: 'kingsdown'},
     {brand: 'Molecule', handle: 'molecule'},
   ],
-  heading: 'Free adjustable base',
-  text: 'on Aireloom, Kingsdown and Molecule mattresses',
-  image: SITE_IMAGES.offerAdjustable,
-  alt: 'A hand holding an adjustable base remote on a made bed in a calm bedroom',
+  heading: 'King for the Queen price',
+  text: 'King and California King on Aireloom and Molecule mattresses, through January 10',
+  image: SITE_IMAGES.homeSetup[2],
+  alt: 'Two white pillows and a red throw on a made bed in a sunny bedroom',
   side: 'left',
 };
 
@@ -95,7 +93,7 @@ function DealTicker() {
           ]
         : [],
     ),
-    'Free adjustable base on Aireloom, Kingsdown and Molecule',
+    'King for the Queen price on Aireloom and Molecule',
   ];
   const line = (
     <>
@@ -153,10 +151,10 @@ function PhotoBanner({banner, half}: {banner: Banner; half?: boolean}) {
     <div
       className={cn(
         // A flex column with the words in the flow: the box keeps the photograph's ratio as its MINIMUM height and grows with the
-        // words, so a banner with several buttons (the free base) is never cut off at the top on a phone.
+        // words, so a banner with several buttons (the wide one) is never cut off at the top on a phone.
         'reveal group relative flex flex-col justify-end overflow-hidden rounded-panel',
         // A minimum height, not an aspect ratio, on a phone: the box is clipped (overflow-hidden), and a clipped box does not
-        // grow to fit its words, so the free-base banner's three buttons pushed its heading out of sight.
+        // grow to fit its words, so the wide banner's buttons pushed its heading out of sight.
         half
           ? 'min-h-64 md:min-h-96'
           : 'min-h-64 md:aspect-[21/9] md:min-h-0 md:justify-center',
@@ -223,7 +221,7 @@ function PhotoBanner({banner, half}: {banner: Banner; half?: boolean}) {
 }
 
 /**
- * Brand offers under the hero: a moving ticker of every deal, the free-base banner (Aireloom, Kingsdown, Molecule) and a
+ * Brand offers under the hero: a moving ticker of every deal, the King-for-Queen banner (Aireloom, Molecule) and a
  * Casper and a Helix banner side by side, each with a "--% off" stamp. All text is markup; none of it is read from Shopify.
  * The percentage tiles and the "adjustable sets" photo cards were removed at the owner's request (2026-12-10, DEC-158).
  */

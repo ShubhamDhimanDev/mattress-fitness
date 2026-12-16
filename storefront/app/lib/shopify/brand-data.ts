@@ -20,6 +20,7 @@ import {cleanText} from '~/lib/catalog/text';
 import {normalizeFilterState, type FilterState} from '~/lib/filters';
 import {brandPath, normalizeBrandSlug} from '~/lib/shopify/brand-path';
 import {catalogCache} from '~/lib/shopify/cache';
+import {isHiddenBrand} from '~/lib/shopify/hidden-brands';
 import {fieldRecord, mapImage} from '~/lib/shopify/common';
 import {BRAND_FIELDS, PRIMARY_COLLECTION_HANDLE} from '~/lib/shopify/config';
 import {
@@ -150,7 +151,7 @@ export function mapBrandNode(
   const handle =
     normalizeBrandSlug(node.handle) ??
     normalizeBrandSlug(fields[BRAND_FIELDS.slug]);
-  if (name === '' || handle === null) return null;
+  if (name === '' || handle === null || isHiddenBrand(handle)) return null;
   return {
     handle,
     name,

@@ -16,6 +16,7 @@ import {
   serializeFilterParams,
   toggleSelection,
 } from '~/lib/filters';
+import {isHiddenBrand} from '~/lib/shopify/hidden-brands';
 import {catalogCache, pricedCache} from '~/lib/shopify/cache';
 import {mapProductCards} from '~/lib/shopify/card';
 import {brandOffersPath, normalizeBrandSlug} from '~/lib/shopify/brand-path';
@@ -184,6 +185,7 @@ function brandTilesFrom(
     const reference = logoField?.reference;
     // A brand with a usable slug has its own page (REQ-COL-005); without one the tile filters a collection.
     const slug = normalizeBrandSlug(fields[BRAND_FIELDS.slug]);
+    if (isHiddenBrand(slug)) continue;
     tiles.push({
       name,
       to: slug ? brandOffersPath(slug) : brandHref(collectionHandle, name),

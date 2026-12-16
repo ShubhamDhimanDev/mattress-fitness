@@ -35,10 +35,10 @@ import {productHasBundle} from '~/lib/offers-runtime/product-bundle-server';
 import {sizeOf} from '~/lib/offers-runtime/sizes';
 import {resolveSiteOrigin} from '~/lib/site-origin';
 import {
-  TITLE_MAX,
   clampAtWord,
   pageHeadTags,
   seoTemplates,
+  titleLimit,
 } from '~/lib/seo/page-head';
 import {
   parseSelectedOptions,
@@ -49,14 +49,16 @@ export const meta: Route.MetaFunction = ({data}) => {
   if (!data) return [{title: formatPageTitle('Product not found')}];
   const {product} = data;
   const title = formatPageTitle(product.seoTitle ?? product.title);
+  const titleMax = titleLimit(product.seoTitle);
   const photo = product.images[0];
   return [
-    {title: clampAtWord(title, TITLE_MAX)},
+    {title: clampAtWord(title, titleMax)},
     // Offer-only products (Extend price points, services, gifts, protectors) are not content (K-L3).
     ...(data.offerOnly ? [{name: 'robots', content: 'noindex,follow'}] : []),
     // The admin's SEO description wins; otherwise the report's template, which names the product so it is unique.
     ...pageHeadTags({
       title,
+      titleMax,
       description:
         product.seoDescription ??
         seoTemplates.productDescription(product.title),

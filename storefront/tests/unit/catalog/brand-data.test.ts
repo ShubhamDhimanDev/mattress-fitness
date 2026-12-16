@@ -395,3 +395,13 @@ describe('buildBrandJsonLd', () => {
     expect(brandPath('a b')).toBe('/brands/a%20b');
   });
 });
+
+describe('hidden brands', () => {
+  it('leaves a brand that was taken off the site out of the index', () => {
+    const hidden = brandNode('kingsdown', {name: 'Kingsdown'});
+    expect(mapBrandNode(hidden)).toBeNull();
+    expect(buildBrandsIndex([hidden, ACME]).brands.map((b) => b.name)).toEqual([
+      mapBrandNode(ACME)?.name,
+    ]);
+  });
+});
