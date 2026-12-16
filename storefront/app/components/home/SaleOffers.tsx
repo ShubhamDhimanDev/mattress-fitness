@@ -53,7 +53,7 @@ const WIDE_BANNER: Banner = {
     {brand: 'Molecule', handle: 'molecule'},
   ],
   heading: 'Buy King Mattress at the price of Queen',
-  text: 'King and California King on Aireloom and Molecule mattresses',
+  text: 'Get King at the price of Queen on Aireloom and Molecule mattresses',
   image: SITE_IMAGES.offerKing,
   alt: 'A plain white pillow-top mattress on an upholstered bed in a warm bedroom',
   side: 'left',
