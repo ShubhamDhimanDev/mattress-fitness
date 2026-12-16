@@ -1,5 +1,7 @@
 # Project status
 
+**Puffy SEO titles and descriptions, 2026-12-16 (DEC-166; branch `dev`).** Written to the five Puffy mattresses and the `puffy` collection in the store in `.env.demo` and read back. A small code change stops product and collection titles typed in Shopify being cut at 60 characters; it needs a deploy to show on a hosted site. Keywords are not applied.
+
 **Helix offer now "flat 20% off", 2026-12-14 (DEC-165; branch `dev`).** Home page stamp and ticker only; Shopify discounts unchanged.
 
 **Helix offer now "flat 25% off", 2026-12-11 (DEC-164; branch `dev`).** Home page stamp and ticker only; Shopify discounts unchanged.

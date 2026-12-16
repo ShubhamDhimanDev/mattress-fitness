@@ -795,3 +795,13 @@ Agent-reported by `qa-engineer`; not re-run by the orchestrator. **Build under t
 | Offers and home section unit tests | `npx vitest run SaleOffers HomeSections home` | 3 files, 127 tests passed. One older assertion in `SaleOffers.test.tsx` looked for alt text the component no longer had and failed on the first run; it now matches the current alt text |
 | Types | `npm run typecheck` | passed |
 | Lint, changed files | `npx eslint app/components/home/SaleOffers.tsx tests/unit/ui/SaleOffers.test.tsx` | passed |
+
+## Puffy SEO titles and descriptions (DEC-166), 2026-12-16
+
+| What | Command | Result |
+|---|---|---|
+| Store write, dev store | `scripts/catalog/seo/apply.mjs` dry run, `--live`, dry run again | 6 of 6 updated, 0 problems; second dry run: 0 to change |
+| Rendered pages, local server (`--mode demo`, port 6420) | `curl` of the 5 product pages and `/collections/puffy` | 200 on all six; `<title>` and meta description match the sheet |
+| SEO unit tests | `npx vitest run tests/unit/seo` | 7 files, 103 tests passed |
+| Types | `npm run typecheck` | passed |
+| Lint, changed app and test files | `npx eslint` | no findings |

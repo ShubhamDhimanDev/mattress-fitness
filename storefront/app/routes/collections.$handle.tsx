@@ -15,10 +15,10 @@ import {loadPromoTiles} from '~/lib/shopify/promo-data';
 import {showsPromoTiles} from '~/lib/shopify/promo-placement';
 import {canonicalUrl} from '~/lib/seo/canonical';
 import {
-  TITLE_MAX,
   clampAtWord,
   pageHeadTags,
   seoTemplates,
+  titleLimit,
 } from '~/lib/seo/page-head';
 import {tagProducts} from '~/lib/offers-runtime/card-tags-server';
 import {resolveSiteOrigin} from '~/lib/site-origin';
@@ -30,11 +30,13 @@ export const meta: Route.MetaFunction = ({data}) => {
   const title = collection.seoTitle
     ? formatPageTitle(collection.seoTitle)
     : seoTemplates.collectionTitle(collection.title);
+  const titleMax = titleLimit(collection.seoTitle);
   return [
-    {title: clampAtWord(title, TITLE_MAX)},
+    {title: clampAtWord(title, titleMax)},
     // Every filtered, sorted or paginated view points at the plain collection URL (DEC-044, SEO_POLICY.md).
     ...pageHeadTags({
       title,
+      titleMax,
       description:
         collection.seoDescription ??
         seoTemplates.collectionDescription(collection.title),

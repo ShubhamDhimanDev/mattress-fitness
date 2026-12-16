@@ -2,8 +2,10 @@ import {describe, expect, it} from 'vitest';
 import {
   DESCRIPTION_MAX,
   HOME_DESCRIPTION,
+  ADMIN_TITLE_MAX,
   TITLE_MAX,
   clampAtWord,
+  titleLimit,
   pageHeadTags,
   seoTemplates,
 } from '~/lib/seo/page-head';
@@ -148,5 +150,17 @@ describe('seo templates (REQ-SEO-001)', () => {
     expect(seoTemplates.brandTitle('Serta')).toBe(
       'Serta Mattresses | Mattress Fitness Cypress TX',
     );
+  });
+});
+
+describe('titleLimit (REQ-SEO-001)', () => {
+  it('keeps an admin SEO title whole and cuts a generated one', () => {
+    const typed =
+      'Puffy Cloud Mattress — Top Rated with 22K+ 5-Star Reviews | Mattress Fitness';
+    expect(clampAtWord(typed, titleLimit('Puffy Cloud Mattress'))).toBe(typed);
+    expect(titleLimit('x')).toBe(ADMIN_TITLE_MAX);
+    for (const empty of [null, undefined, '', '  ']) {
+      expect(titleLimit(empty)).toBe(TITLE_MAX);
+    }
   });
 });
