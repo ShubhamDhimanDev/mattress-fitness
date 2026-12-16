@@ -34,11 +34,15 @@ describe('SaleOffers: the offer text is markup, not part of a picture', () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        'King and California King on Aireloom and Molecule mattresses',
+        'Get King at the price of Queen on Aireloom and Molecule mattresses',
       ),
     ).toBeInTheDocument();
     // The free adjustable base ended with this promotion.
     expect(screen.queryByText(/free adjustable base/i)).toBeNull();
+    // California King is no longer advertised (owner request 2026-12-16, DEC-173).
+    expect(
+      screen.getByRole('region', {name: 'Brand offers'}).textContent,
+    ).not.toMatch(/California King|Cal King/i);
     expect(screen.getByText('*T&C apply.')).toBeInTheDocument();
   });
 
