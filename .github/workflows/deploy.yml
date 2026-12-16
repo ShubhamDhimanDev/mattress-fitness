@@ -1,7 +1,14 @@
 name: Deploy Mattress Fitness
 
+# Deploys after the quick CI checks (framework, storefront) pass on a push to main, and deploys exactly the commit
+# they checked. A failed or cancelled CI run deploys nothing. "Run workflow" deploys the head of main by hand,
+# without waiting for CI (DEC-174).
 on:
-  push:
+  workflow_run:
+    workflows:
+      - CI
+    types:
+      - completed
     branches:
       - main
   workflow_dispatch:
@@ -13,6 +20,9 @@ concurrency:
 jobs:
   deploy:
     name: Build and Deploy
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
 
     steps:
@@ -25,7 +35,13 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: |
+          # The commit CI checked (or the head of main for a manual run). Only a full commit id is passed on.
+          if ! printf '%s' "$DEPLOY_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "Unexpected commit id"; exit 1
+          fi
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
 
@@ -37,7 +53,7 @@ jobs:
           ssh -i ~/.ssh/deploy_key \
             -p "$VPS_PORT" \
             -o StrictHostKeyChecking=yes \
-            "$VPS_USER@$VPS_HOST" 'bash -se' <<'REMOTE'
+            "$VPS_USER@$VPS_HOST" "DEPLOY_SHA=$DEPLOY_SHA bash -se" <<'REMOTE'
               set -e
 
               APP="/home/powerhouse/web/mattressfitness.com/public_html"
@@ -47,7 +63,8 @@ jobs:
 
               echo "=== Updating source ==="
               cd "$APP"
-              git pull --ff-only origin main
+              git fetch origin main
+              git merge --ff-only "$DEPLOY_SHA"
 
               echo "=== Installing dependencies ==="
               cd "$APP/storefront"

@@ -69,7 +69,7 @@ No secrets, tokens or customer data in files, logs, fixtures or prompts; `.env` 
 
 ## Production
 
-- Production deployment is handled through GitHub Actions (owner, 2026-12-16). This supersedes the manual-deploy note of DEC-080. The repository holds only `.github/workflows/ci.yml` today; a deploy workflow is not checked in, so do not describe one as existing until it is.
+- Production deployment is handled through GitHub Actions (owner, 2026-12-16; supersedes the manual-deploy note of DEC-080). `.github/workflows/deploy.yml` deploys a commit on `main` only after `ci.yml`'s quick checks (framework and storefront jobs) pass for it; a manual "Run workflow" deploys the head of `main` without waiting for CI. The E2E jobs run on pull requests and manual CI runs, not on pushes to `main` (DEC-174). Merging to `main` therefore deploys to production a few minutes later.
 - **Never deploy to production without the owner's approval**, and never trigger, re-run or edit a deploy workflow without it.
 - Never access the VPS directly (no SSH, `scp` or remote commands), even though `docs/deployment/VPS_RUNBOOK.md` describes the server; that runbook is for the owner.
 - Never create, read or modify production environment files (`/etc/mattressfitness/env`, host or GitHub secrets, any `.env`).

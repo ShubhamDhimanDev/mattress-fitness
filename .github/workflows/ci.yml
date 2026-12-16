@@ -11,19 +11,23 @@ name: CI
 # GitHub sets CI=true on every runner, so the jobs do not set it. playwright.config.ts reads it for retries,
 # workers, forbidOnly and a fresh (non-reused) server.
 
+# A push to main runs only the quick checks (framework, storefront); the deploy workflow waits for them and deploys
+# only when they pass. The browser tests (both E2E jobs) run on pull requests and when started by hand
+# (Actions, CI, "Run workflow"), so a merge does not queue an hour of E2E (DEC-174).
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Only superseded pull request runs are cancelled. A push to main always finishes, so a quick second merge does
-  # not leave the first merge commit without a result (GitHub still keeps just one pending run per group).
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # A newer run cancels the older one on the same ref, main included: only the newest commit matters, because the
+  # deploy that follows a passing run deploys that commit (DEC-174).
+  cancel-in-progress: true
 
 jobs:
   framework:
@@ -117,6 +121,8 @@ jobs:
   # purpose (canonical URLs then follow the request host).
   e2e-chromium:
     name: E2E (Chromium desktop and mobile)
+    # Pull requests and manual runs only; never on a push to main (DEC-174).
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     # Run 1 is the whole suite (224 tests per project, so about 450) in two projects on two workers against a cold
     # dev server. Only a 3-spec subset was timed locally (7 minutes), so this is a ceiling, not an estimate: lower
@@ -245,6 +251,8 @@ jobs:
   # browser and stay Chromium only.
   e2e-crossbrowser:
     name: E2E (WebKit and Firefox, not required)
+    # Pull requests and manual runs only; never on a push to main (DEC-174).
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     continue-on-error: true
     # 224 tests per project, so about 670 in three projects on two workers; a ceiling until the first real run
