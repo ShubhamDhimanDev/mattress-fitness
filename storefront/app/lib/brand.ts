@@ -69,7 +69,7 @@ export const DEFAULT_SHARE_IMAGE: {
 
 /** Google Search Console's HTML-tag verification token (public by design; supplied with the technical SEO report). */
 export const GOOGLE_SITE_VERIFICATION =
-  'tAP0OBhZ_tIsSbB9doAPL_mVq2LGl91WOJ6r7OkkzcQ';
+  'zes5llkCoqkoM9nlr3Ej5jiZW5oHYtvJ8Ea_AKroTsU';
 
 /** Tags every page's head carries; merged with each route's own `links`. */
 export const BRAND_HEAD_LINKS = [
