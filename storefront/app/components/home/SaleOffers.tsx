@@ -174,7 +174,7 @@ function PhotoBanner({banner, half}: {banner: Banner; half?: boolean}) {
         alt={banner.alt}
         sizes={half ? '(min-width: 768px) 50vw, 100vw' : '100vw'}
         className={cn(
-          'w-full object-cover motion-safe:transition-transform motion-safe:duration-1000 group-hover:scale-105',
+          'w-full object-cover motion-safe:transition-transform motion-safe:duration-1000 motion-safe:group-hover:scale-105',
           banner.narrow
             ? 'object-right lg:absolute lg:inset-0 lg:h-full'
             : 'absolute inset-0 h-full',

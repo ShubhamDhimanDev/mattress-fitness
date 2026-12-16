@@ -174,9 +174,9 @@ describe('REQ-PDP-005 Judge.me adapter (unverified against the real service)', (
 
   it('treats a 404 lookup as no reviews, and other failures as unavailable without logging secrets', async () => {
     expect(
-      await adapter(() => new Response('', {status: 404})).provider.fetchAggregate(
-        'x',
-      ),
+      await adapter(
+        () => new Response('', {status: 404}),
+      ).provider.fetchAggregate('x'),
     ).toEqual({status: 'ok', aggregate: null});
     const down = adapter(() => new Response('', {status: 500}));
     expect(await down.provider.fetchAggregate('x')).toEqual({
@@ -203,7 +203,9 @@ describe('REQ-PDP-005 Judge.me adapter (unverified against the real service)', (
     expect(await slow.fetchAggregate('x')).toEqual({status: 'unavailable'});
     expect(logs).toEqual(['timeout']);
     expect(
-      await adapter(() => new Response('<html>', {status: 200})).provider.fetchAggregate('x'),
+      await adapter(
+        () => new Response('<html>', {status: 200}),
+      ).provider.fetchAggregate('x'),
     ).toEqual({status: 'unavailable'});
     const shape = adapter((url) =>
       url.pathname.endsWith('/products/-1')
@@ -228,9 +230,9 @@ describe('REQ-PDP-005 Judge.me adapter (unverified against the real service)', (
           }),
     );
     const result = await provider.fetchProductReviews('x', {page: 1, limit: 5});
-    expect(result.status === 'ok' && result.reviews.map((r) => r.author)).toEqual(
-      ['Pat P.'],
-    );
+    expect(
+      result.status === 'ok' && result.reviews.map((r) => r.author),
+    ).toEqual(['Pat P.']);
   });
 
   it('computes an exact aggregate, and marks it inexact when it stopped reading', async () => {
@@ -278,7 +280,9 @@ describe('REQ-PDP-005 service (cost control, T-13)', () => {
   });
 
   it('answers unavailable past the per-minute call ceiling and when the provider throws', async () => {
-    const fetchAggregate = vi.fn().mockResolvedValue({status: 'ok', aggregate: null});
+    const fetchAggregate = vi
+      .fn()
+      .mockResolvedValue({status: 'ok', aggregate: null});
     const service = createReviewsService(
       {id: 'fake', fetchAggregate, fetchProductReviews: vi.fn()},
       {callsPerMinute: 2, now: () => 0},
@@ -300,7 +304,9 @@ describe('REQ-PDP-005 service (cost control, T-13)', () => {
       fetchAggregate: () => new Promise(() => undefined),
       fetchProductReviews: vi.fn(),
     });
-    expect(await service.summaryWithin('a', 5)).toEqual({status: 'unavailable'});
+    expect(await service.summaryWithin('a', 5)).toEqual({
+      status: 'unavailable',
+    });
   });
 });
 
@@ -398,9 +404,17 @@ describe('REQ-PDP-005 /api/reviews route', () => {
     expect(body.status === 'ok' && body.aggregate?.count).toBe(12);
     expect(body.status === 'ok' && body.reviews).toHaveLength(5);
     const third = parseReviewsApiResponse(
-      await (await call('/api/reviews?handle=queen&page=3&limit=5', env)).json(),
+      await (
+        await call('/api/reviews?handle=queen&page=3&limit=5', env)
+      ).json(),
     );
-    expect(third.status === 'ok' && [third.aggregate, third.reviews.length, third.hasMore]).toEqual([null, 2, false]);
+    expect(
+      third.status === 'ok' && [
+        third.aggregate,
+        third.reviews.length,
+        third.hasMore,
+      ],
+    ).toEqual([null, 2, false]);
   });
 
   it('turns a provider failure into a 200 unavailable that is not cached', async () => {
@@ -423,12 +437,16 @@ describe('REQ-PDP-005 product page state and rating markup', () => {
 
   it('carries the aggregate when on, and none for a product without reviews or a failing provider', async () => {
     const env = {REVIEWS_PROVIDER: 'fake'};
-    expect((await loadReviewsPageState(env, 'a', true)).aggregate?.count).toBe(12);
+    expect((await loadReviewsPageState(env, 'a', true)).aggregate?.count).toBe(
+      12,
+    );
     expect(await loadReviewsPageState(env, 'a-none', true)).toEqual({
       enabled: true,
       aggregate: null,
     });
-    expect((await loadReviewsPageState(env, 'a-down', true)).aggregate).toBeNull();
+    expect(
+      (await loadReviewsPageState(env, 'a-down', true)).aggregate,
+    ).toBeNull();
   });
 
   const product = {
@@ -465,16 +483,16 @@ describe('REQ-PDP-005 product page state and rating markup', () => {
       {average: 0, count: 3, exact: true},
       {average: 6, count: 3, exact: true},
     ]) {
-      expect('aggregateRating' in buildProductJsonLd(product, null, rating)).toBe(
-        false,
-      );
+      expect(
+        'aggregateRating' in buildProductJsonLd(product, null, rating),
+      ).toBe(false);
     }
   });
 
   it('the fake provider is typed like the real one', async () => {
     const fake = createFakeProvider();
-    expect((await fake.fetchProductReviews('a', {page: 1, limit: 3})).status).toBe(
-      'ok',
-    );
+    expect(
+      (await fake.fetchProductReviews('a', {page: 1, limit: 3})).status,
+    ).toBe('ok');
   });
 });

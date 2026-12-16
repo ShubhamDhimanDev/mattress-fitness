@@ -36,7 +36,8 @@ writeFileSync(RULES_FILE, OFFER_CONFIG);
 
 /** The Admin answers the rule queries get when a test reads the rules from Shopify itself. */
 function shopifyRuleAnswer(query) {
-  if (query.includes('OfferGiftDiscounts')) return { data: { discountNodes: { nodes: [] } } };
+  // Both discount reads (Buy X get Y gifts and 100%-off "free product" discounts) find none here.
+  if (query.includes('OfferGiftDiscounts') || query.includes('OfferFreeProducts')) return { data: { discountNodes: { nodes: [] } } };
   if (query.includes('OfferRuleEntries')) {
     const field = (key, value) => ({ key, value });
     return {

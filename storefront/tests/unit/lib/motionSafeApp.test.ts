@@ -176,6 +176,31 @@ describe('every app source keeps motion behind motion-safe (NFR-003)', () => {
   });
 });
 
+/**
+ * Removes every `@media (prefers-reduced-motion: no-preference) { ... }` block: motion declared there never reaches a
+ * reduced-motion visitor, which is what this guard protects (the scroll reveal in styles/tailwind.css lives in one).
+ */
+export function withoutNoPreferenceBlocks(css: string): string {
+  const opener =
+    /@media\s*\(\s*prefers-reduced-motion\s*:\s*no-preference\s*\)\s*\{/g;
+  let result = '';
+  let cursor = 0;
+  for (let match = opener.exec(css); match; match = opener.exec(css)) {
+    if (match.index < cursor) continue;
+    result += css.slice(cursor, match.index);
+    let depth = 1;
+    let index = match.index + match[0].length;
+    while (index < css.length && depth > 0) {
+      if (css[index] === '{') depth += 1;
+      else if (css[index] === '}') depth -= 1;
+      index += 1;
+    }
+    cursor = index;
+    opener.lastIndex = index;
+  }
+  return result + css.slice(cursor);
+}
+
 describe('stylesheets declare no motion of their own (NFR-003)', () => {
   const sheets = appFiles(/\.css$/);
 
@@ -188,7 +213,7 @@ describe('stylesheets declare no motion of their own (NFR-003)', () => {
     // requires to be `motion-safe:`. The reduced-motion block uses the `-duration` longhands, which do not match.
     const violations = sheets.flatMap(({file, text}) =>
       (
-        withoutComments(text).match(
+        withoutNoPreferenceBlocks(withoutComments(text)).match(
           /(?<![\w-])(?:transition|animation)\s*:[^;]+;|scroll-behavior\s*:\s*smooth/g,
         ) ?? []
       ).map((match) => `${file}: ${match}`),
@@ -198,6 +223,15 @@ describe('stylesheets declare no motion of their own (NFR-003)', () => {
 });
 
 describe('the guards themselves', () => {
+  it('drop motion inside a no-preference block and keep motion outside it', () => {
+    const css =
+      '.a { color: red; }\n@media (prefers-reduced-motion: no-preference) {\n  @supports (x: y) { .b { animation: spin 1s; } }\n}\n.c { transition: opacity 1s; }';
+    const kept = withoutNoPreferenceBlocks(css);
+    expect(kept).not.toContain('animation: spin');
+    expect(kept).toContain('transition: opacity 1s;');
+    expect(kept).toContain('.a { color: red; }');
+  });
+
   it('flag unguarded motion and accept guarded motion', () => {
     expect(unguardedMotionClasses('class="size-5 transition-colors"')).toEqual([
       'transition-colors',
