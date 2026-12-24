@@ -32,7 +32,8 @@ let id = (await gql('{ collectionByHandle(handle: "mattresses") { id } }')).coll
 if (!id) {
   const created = await gql(
     'mutation($input: CollectionInput!) { collectionCreate(input: $input) { collection { id } userErrors { field message } } }',
-    {input: {title: 'Mattresses', handle: 'mattresses', descriptionHtml: 'Demo collection of the sample mattresses.'}},
+    // Shoppers see this text under the page heading, so it must read as real store copy.
+    {input: {title: 'Mattresses', handle: 'mattresses', descriptionHtml: 'Find the right mattress for the way you sleep. Shop trusted brands in comfort levels from plush to extra firm.'}},
   );
   failOnUserErrors(created.collectionCreate.userErrors);
   id = created.collectionCreate.collection.id;
